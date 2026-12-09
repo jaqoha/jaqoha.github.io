@@ -68,8 +68,6 @@ a{color:inherit}
 
 <style>
 nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px var(--side);transition:background .5s}
-nav::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,#ff3b3000 5%,var(--rec) 45%);transform:scaleX(0);transform-origin:right;transition:transform 1s var(--ease)}
-nav.lit::after{transform:scaleX(1)}
 nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .logo{font-size:26px;text-decoration:none}
 .links{display:flex;align-items:center;gap:4px}
@@ -95,8 +93,18 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 .name{font-size:var(--t-name);margin:0 0 clamp(8px,1.6vh,20px) -.04em;display:flex;line-height:.9;padding:.04em 0 .08em;overflow:hidden}
 .name span{display:inline-block;transform:translateY(110%);animation:up 1.2s var(--ease) forwards;transition:transform .6s var(--spring)}
 .name.done{overflow:visible}
+.name{position:relative}
 .name.done span{animation:none;transform:none}
-.name.done{color:transparent;background:radial-gradient(circle var(--nr,0px) at var(--nx,50%) var(--ny,50%),var(--rec) 0%,#e0245e 45%,#e0245e00 100%),var(--white);-webkit-background-clip:text;background-clip:text}
+/* liquid fill (Griflan): a copy of the name filled with a flowing red-pink-purple gradient,
+   shown only inside two soft blobs that follow the cursor at different speeds */
+.nfill{position:absolute;inset:0;display:flex;padding:inherit;pointer-events:none;color:transparent;visibility:hidden;
+  background:linear-gradient(100deg,#ff3b30,#ff2d6f 30%,#a23cf0 55%,#ff2d6f 78%,#ff3b30);background-size:170% 100%;
+  -webkit-background-clip:text;background-clip:text;animation:flow 5s linear infinite;
+  -webkit-mask-image:radial-gradient(circle var(--r1,0px) at var(--x1,0) var(--y1,0),#000 55%,#0000 100%),radial-gradient(circle var(--r2,0px) at var(--x2,0) var(--y2,0),#000 45%,#0000 100%);
+  mask-image:radial-gradient(circle var(--r1,0px) at var(--x1,0) var(--y1,0),#000 55%,#0000 100%),radial-gradient(circle var(--r2,0px) at var(--x2,0) var(--y2,0),#000 45%,#0000 100%)}
+.name.done .nfill{visibility:visible}
+.nfill span{display:inline-block}
+@keyframes flow{to{background-position:170% 0}}
 .red{color:var(--rec);font-style:italic;padding-right:.04em}
 @keyframes up{to{transform:none}}
 .hrow{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;opacity:0;animation:fade 1s .9s var(--ease) forwards}
@@ -109,7 +117,7 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 <header class="hero" id="top">
   <canvas id="sea" aria-hidden="true"></canvas>
   <div class="hcap">
-    <h1 class="name disp grain" id="name" aria-label="Jaqoha"><span aria-hidden="true">J</span><span aria-hidden="true" style="animation-delay:.07s">A</span><span aria-hidden="true" style="animation-delay:.14s">Q</span><span aria-hidden="true" style="animation-delay:.21s">O</span><span aria-hidden="true" style="animation-delay:.28s">H</span><span aria-hidden="true" style="animation-delay:.35s">A</span></h1>
+    <h1 class="name disp grain" id="name" aria-label="Jaqoha"><span aria-hidden="true">J</span><span aria-hidden="true" style="animation-delay:.07s">A</span><span aria-hidden="true" style="animation-delay:.14s">Q</span><span aria-hidden="true" style="animation-delay:.21s">O</span><span aria-hidden="true" style="animation-delay:.28s">H</span><span aria-hidden="true" style="animation-delay:.35s">A</span><span class="nfill" aria-hidden="true"><span>J</span><span>A</span><span>Q</span><span>O</span><span>H</span><span>A</span></span></h1>
     <div class="hrow">
       <p class="hline disp">Cuts so tight your thumb <span class="red">forgets to scroll.</span></p>
       <p class="hmeta"><b>Jokūbas Vaitkevičius</b>Video editor and graphic designer<br>Vilnius, Klaipėda or remote</p>
@@ -289,9 +297,9 @@ const seaRO=new ResizeObserver(()=>{size();draw()});seaRO.observe(cv);
 
 /* name: letters turn italic as the cursor passes */
 setTimeout(()=>$('#name').classList.add('done'),still?0:1700);
-const nameEl=$('#name');let nx=0,ny=0,ntx=0,nty=0,nr=0,ntr=0;
-nameEl.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;ntx=e.clientX;nty=e.clientY;if(!nr){nx=ntx;ny=nty}ntr=Math.max(180,nameEl.offsetHeight*1.1)});
-nameEl.addEventListener('pointerleave',()=>{ntr=0});
+const nameEl=$('#name'),nfill=$('.nfill');let nx=0,ny=0,ntx=0,nty=0,nr=0,ntr=0,n2x=0,n2y=0,n2r=0;
+nameEl.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;ntx=e.clientX;nty=e.clientY;if(nr<2){nx=n2x=ntx;ny=n2y=nty}ntr=Math.max(220,nameEl.offsetHeight*1.4)});
+nameEl.addEventListener('pointerleave',e=>{ntx=e.clientX;nty=e.clientY;ntr=0});
 
 /* nav */
 addEventListener('scroll',()=>$('#nav').classList.toggle('solid',scrollY>innerHeight*.7),{passive:true});
@@ -311,7 +319,6 @@ const cards=$$('.card').map(k=>({k,f:k.querySelector('.frame'),x:0,tx:0,l:0,tl:0
 cards.forEach(c=>{c.k.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=c.k.getBoundingClientRect();c.tx=(e.clientX-r.left)/r.width-.5;c.tl=-6});
   c.k.addEventListener('pointerleave',()=>{c.tx=0;c.tl=0;c.ts=1});
   c.k.addEventListener('pointerdown',()=>{c.ts=.985});c.k.addEventListener('pointerup',()=>{c.ts=1})});
-const navBtn=$('nav .btn.primary');navBtn.addEventListener('pointerenter',()=>$('#nav').classList.add('lit'));navBtn.addEventListener('pointerleave',()=>$('#nav').classList.remove('lit'));
 const setOrigin=(b,e)=>{const r=b.getBoundingClientRect();b.style.setProperty('--mx',e.clientX-r.left+'px');b.style.setProperty('--my',e.clientY-r.top+'px')};
 const mags=$$('.mag').map(b=>({b,x:0,y:0,tx:0,ty:0,bx:0,by:0,px:null,py:null}));
 mags.forEach(m=>{m.b.addEventListener('pointerenter',e=>setOrigin(m.b,e));
@@ -332,8 +339,9 @@ function frame(){
     cards.forEach(c=>{c.x=lerp(c.x,c.tx,.1);c.l=lerp(c.l,c.tl,.12);c.s=lerp(c.s,c.ts,.25);c.f.style.transform=`translateY(${c.l}px) rotateY(${c.x*14}deg) scale(${c.s})`});
   mags.forEach(m=>{m.x=lerp(m.x,m.tx,.15);m.y=lerp(m.y,m.ty,.15);m.b.style.transform=`translate(${m.x}px,${m.y}px)`;
     if(m.px!==null&&m.tx!==0){m.bx=lerp(m.bx,m.px,.12);m.by=lerp(m.by,m.py,.12);m.b.style.setProperty('--mx',m.bx+'px');m.b.style.setProperty('--my',m.by+'px')}});
-  nx=lerp(nx,ntx,.12);ny=lerp(ny,nty,.12);nr=lerp(nr,ntr,.08);if(nr<1&&ntr===0)nr=0;
-  if(nameEl.classList.contains('done')){const r=nameEl.getBoundingClientRect();nameEl.style.setProperty('--nx',nx-r.left+'px');nameEl.style.setProperty('--ny',ny-r.top+'px');nameEl.style.setProperty('--nr',nr+'px')}
+  nx=lerp(nx,ntx,.14);ny=lerp(ny,nty,.14);n2x=lerp(n2x,ntx,.05);n2y=lerp(n2y,nty,.05);
+  nr=lerp(nr,ntr,ntr?.06:.035);n2r=lerp(n2r,ntr*.8,ntr?.04:.05);if(!ntr&&nr<1){nr=0;n2r=0}
+  if(nr||n2r){const r=nameEl.getBoundingClientRect(),st=nfill.style;st.setProperty('--x1',nx-r.left+'px');st.setProperty('--y1',ny-r.top+'px');st.setProperty('--r1',nr+'px');st.setProperty('--x2',n2x-r.left+'px');st.setProperty('--y2',n2y-r.top+'px');st.setProperty('--r2',n2r+'px')}
   cur.style.transform=`translate(${mx}px,${my}px)`;rx=lerp(rx,mx,.16);ry=lerp(ry,my,.16);ring.style.transform=`translate(${rx}px,${ry}px)`;
   requestAnimationFrame(frame)}
 if(still){$('#plane').style.transform='rotateX(52deg) rotateZ(-14deg)'}else frame();
