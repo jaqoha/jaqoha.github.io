@@ -96,8 +96,7 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 /* liquid fill (Griflan): a copy of the name filled with a flowing, glowing gradient,
    revealed by a liquid mask that pours in, streaks and drips (script: Liquid) */
 .nfill{position:absolute;inset:0;display:flex;padding:inherit;pointer-events:none;color:transparent;visibility:hidden;
-  background:linear-gradient(100deg,#ff3b30,#ff6a3d 16%,#ffd3c4 28%,#ff2d6f 42%,#a23cf0 60%,#ff2d6f 80%,#ff3b30);background-size:200% 100%;
-  filter:drop-shadow(0 0 .025em #ff6a8a99);
+  background:linear-gradient(100deg,#ff1414,#e8000d 35%,#ff2a1f 65%,#ff1414);background-size:200% 100%;
   -webkit-background-clip:text;background-clip:text;animation:flow 5s linear infinite;
   -webkit-mask-image:linear-gradient(#0000,#0000);mask-image:linear-gradient(#0000,#0000)}
 .name.done .nfill{visibility:visible}
@@ -314,15 +313,15 @@ class Liquid{
     const L=[];if(m.r>0)L.push(`radial-gradient(circle ${m.r.toFixed(1)}px at ${m.x.toFixed(1)}px ${m.y.toFixed(1)}px,#000 ${o.core}%,#0000 100%)`);
     this.p=this.p.filter(q=>{q.x+=q.vx;q.y+=q.vy;q.vx*=.9;q.vy=q.vy*.9+o.g;q.l-=o.fade;
       if(q.l<=0)return false;const rr=q.r*Math.sin(Math.min(1,q.l)*Math.PI/2);
-      L.push(`radial-gradient(circle ${rr.toFixed(1)}px at ${q.x.toFixed(1)}px ${q.y.toFixed(1)}px,#000 30%,#0000 100%)`);return true});
+      L.push(`radial-gradient(circle ${rr.toFixed(1)}px at ${q.x.toFixed(1)}px ${q.y.toFixed(1)}px,#000 ${o.pcore}%,#0000 100%)`);return true});
     const v=L.length?L.join(','):'linear-gradient(#0000,#0000)';this.el.style.webkitMaskImage=v;this.el.style.maskImage=v;
     if(!L.length&&!this.on)this.idle=true}
 }
 const liquids=[];
 if(fine&&!still){
-  liquids.push(new Liquid($('.nfill'),{reach:0,core:52,g:.12,fade:.014,full:r=>r.height*1.35,near:()=>0,blob:r=>r.height*.55}));
+  liquids.push(new Liquid($('.nfill'),{reach:0,core:88,pcore:80,g:.12,fade:.014,full:r=>r.height*1.35,near:()=>0,blob:r=>r.height*.55}));
   $$('.btn').forEach(b=>{const f=document.createElement('span');f.className='bfill';f.setAttribute('aria-hidden','true');f.innerHTML=b.querySelector('.bi').innerHTML;b.append(f);
-    liquids.push(new Liquid(f,{reach:46,core:62,g:.22,fade:.02,full:r=>Math.hypot(r.width,r.height)*1.1,near:r=>r.height*.55,blob:r=>r.height*.75}))});
+    liquids.push(new Liquid(f,{reach:46,core:62,pcore:30,g:.22,fade:.02,full:r=>Math.hypot(r.width,r.height)*1.1,near:r=>r.height*.55,blob:r=>r.height*.75}))});
   addEventListener('pointermove',e=>{if(e.pointerType==='mouse')liquids.forEach(l=>l.move(e.clientX,e.clientY))},{passive:true});
   document.addEventListener('pointerout',e=>{if(!e.relatedTarget)liquids.forEach(l=>l.off())});
 }
