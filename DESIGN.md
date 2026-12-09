@@ -5,7 +5,7 @@ Brief: dark and cinematic, bold but fast effects, video work first, works on pho
 References: Griflan Labs (3D wall, fluid hover), AUGE (block wipe, cursor label), Tom de Koning (big serif name, dark).
 
 Idea: the site behaves like a camera viewfinder and an edit. Black like a video frame,
-white like subtitles, red only where a camera would show red: REC and the cut.
+white like subtitles, red like REC: the accent that marks what matters.
 
 ## Color
 
@@ -16,7 +16,7 @@ white like subtitles, red only where a camera would show red: REC and the cut.
 | `--line` | `#262626` | Dividers and outlines. |
 | `--white` | `#EDEAE4` | Text, primary button fill, focus ring. Warm subtitle white. |
 | `--mute` | `#8C8882` | Secondary text and captions (6.0:1 on black). |
-| `--rec` | `#FF3B30` | REC only: the recording dot, the running timecode and the cut wipe. Never on words in a headline. |
+| `--rec` | `#FF3B30` | The accent: REC dot and timecode, the cut wipe, primary buttons, the cursor dot, and red italic accent words (hero line, "r" in Work, "hit", "sold out" in the bio, name letters on hover). |
 
 No gradients as decoration. The only gradient is the dark fade that keeps text readable over video.
 
@@ -24,7 +24,7 @@ No gradients as decoration. The only gradient is the dark fade that keeps text r
 
 - Display: **Instrument Serif** 400, roman and italic. Used for the name, section titles and the bio.
 - Text: **Inter Tight** 400/500. Used for everything else. Numbers in timecode use `tabular-nums`.
-- Headlines stay one color. Italic is used only as a reaction (letters of the name on hover), not to accent words.
+- Accent words are set in red italic Instrument Serif. Use them once per section at most.
 
 | Token | Size / line height | Use |
 |---|---|---|
@@ -49,11 +49,11 @@ Page side padding: max(4vw, 16px). Content width: 1400px. Section spacing: clamp
 
 ## Components
 
-- **Primary button**: white fill, black text. Hover: the fill drains out from where the cursor enters and the letters roll up. Pressed: scales to .94.
+- **Primary button**: red fill, black text. Hover: white fill grows from where the cursor enters and the letters roll up. Pressed: scales to .92.
 - **Secondary button**: white outline. Hover: white fill grows from the cursor's entry point.
 - **Filter**: secondary button; the selected one is filled white.
 - **Focus**: 2px white ring, 3px offset, on every control.
-- **Cursor** (mouse only): small white dot plus a ring that follows with lag and grows into a "Watch" bubble over videos.
+- **Cursor** (mouse only): small red dot plus a ring that follows with lag and grows into a "Watch" bubble over videos.
 - **Viewfinder** (hero): corner brackets, REC dot with running timecode, format readout.
 - **Work card**: media frame, format tag, title and category under it. Tilts with inertia on hover.
 - **Cut**: a red block wipes up over the screen with the project title, then reveals the player.
