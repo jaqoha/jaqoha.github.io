@@ -95,7 +95,8 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 .name{font-size:var(--t-name);margin:0 0 clamp(8px,1.6vh,20px) -.04em;display:flex;line-height:.9;padding:.04em 0 .08em;overflow:hidden}
 .name span{display:inline-block;transform:translateY(110%);animation:up 1.2s var(--ease) forwards;transition:transform .6s var(--spring)}
 .name.done{overflow:visible}
-.name.done span{animation:none;transform:none;color:transparent;background:radial-gradient(circle var(--nr,0px) at var(--nx,50%) var(--ny,50%),var(--rec) 0%,#e0245e 45%,#e0245e00 100%),var(--white);-webkit-background-clip:text;background-clip:text}
+.name.done span{animation:none;transform:none}
+.name.done{color:transparent;background:radial-gradient(circle var(--nr,0px) at var(--nx,50%) var(--ny,50%),var(--rec) 0%,#e0245e 45%,#e0245e00 100%),var(--white);-webkit-background-clip:text;background-clip:text}
 .red{color:var(--rec);font-style:italic;padding-right:.04em}
 @keyframes up{to{transform:none}}
 .hrow{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;opacity:0;animation:fade 1s .9s var(--ease) forwards}
@@ -288,7 +289,7 @@ const seaRO=new ResizeObserver(()=>{size();draw()});seaRO.observe(cv);
 
 /* name: letters turn italic as the cursor passes */
 setTimeout(()=>$('#name').classList.add('done'),still?0:1700);
-const nameEl=$('#name'),nl=$$('#name span');let nx=0,ny=0,ntx=0,nty=0,nr=0,ntr=0;
+const nameEl=$('#name');let nx=0,ny=0,ntx=0,nty=0,nr=0,ntr=0;
 nameEl.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;ntx=e.clientX;nty=e.clientY;if(!nr){nx=ntx;ny=nty}ntr=Math.max(180,nameEl.offsetHeight*1.1)});
 nameEl.addEventListener('pointerleave',()=>{ntr=0});
 
@@ -332,7 +333,7 @@ function frame(){
   mags.forEach(m=>{m.x=lerp(m.x,m.tx,.15);m.y=lerp(m.y,m.ty,.15);m.b.style.transform=`translate(${m.x}px,${m.y}px)`;
     if(m.px!==null&&m.tx!==0){m.bx=lerp(m.bx,m.px,.12);m.by=lerp(m.by,m.py,.12);m.b.style.setProperty('--mx',m.bx+'px');m.b.style.setProperty('--my',m.by+'px')}});
   nx=lerp(nx,ntx,.12);ny=lerp(ny,nty,.12);nr=lerp(nr,ntr,.08);if(nr<1&&ntr===0)nr=0;
-  if(nameEl.classList.contains('done'))nl.forEach(l=>{const r=l.getBoundingClientRect();l.style.setProperty('--nx',nx-r.left+'px');l.style.setProperty('--ny',ny-r.top+'px');l.style.setProperty('--nr',nr+'px')});
+  if(nameEl.classList.contains('done')){const r=nameEl.getBoundingClientRect();nameEl.style.setProperty('--nx',nx-r.left+'px');nameEl.style.setProperty('--ny',ny-r.top+'px');nameEl.style.setProperty('--nr',nr+'px')}
   cur.style.transform=`translate(${mx}px,${my}px)`;rx=lerp(rx,mx,.16);ry=lerp(ry,my,.16);ring.style.transform=`translate(${rx}px,${ry}px)`;
   requestAnimationFrame(frame)}
 if(still){$('#plane').style.transform='rotateX(52deg) rotateZ(-14deg)'}else frame();
