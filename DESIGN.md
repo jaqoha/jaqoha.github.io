@@ -57,13 +57,13 @@ Page side padding: max(4vw, 16px). Content width: 1400px. Section spacing: clamp
 
 ## Components
 
-- **Primary button**: red fill, black text. Hover (Griflan style): a soft-edged white blob grows from where the cursor enters, follows the cursor with lag, and drains out toward where it leaves. Text stays still.
-- **Secondary button**: white outline. Hover: the same soft white blob fill.
+- **Primary button**: red fill, white text. Hover (Griflan liquid): white liquid starts leaking in from the edge as the cursor approaches, pours in behind the cursor, throws off streaks that keep their momentum and drip down, then fills the button. On leave it drains toward the exit. Where the liquid covers the text, the text turns red (a masked white copy of the button sits on top). No movement of the button itself.
+- **Secondary button**: white outline, white text. Hover: the same white liquid, with black text inside it.
 - **Filter**: secondary button; the selected one is filled white.
 - **Focus**: 2px white ring, 3px offset, on every control.
 - **Cursor** (mouse only): small red dot plus a ring that follows with lag and grows into a "Watch" bubble over videos.
 - **Work card**: media frame, title and category under it. On hover the card lifts 6px, swings left and right with the cursor (rotateY, with inertia) and the image zooms to 1.05 inside the frame. Left-right only: an up-down tilt pushes the image out of its frame. No format tags.
-- **Name hover** (Griflan style): letters never move. A liquid red-pink-purple gradient floods into the letters from where the cursor enters, keeps flowing, follows the cursor as two soft blobs (one fast, one slow, so the edge wobbles), and drains out toward where the cursor leaves.
+- **Name hover** (Griflan liquid): letters never move. The same liquid engine reveals a copy of the name filled with a slowly flowing gradient (red, orange, pale peach light, pink, purple) with a faint glow. It pours in, streaks and drips, and drains out on leave.
 - **Hero layout**: the name sits bottom-left and spans about 62% of the width on desktop (full width on phones). No viewfinder, no divider line.
 - **Cut**: a red block wipes up over the screen with the project title, then reveals the player.
 - **Work wall**: tilted 3D floor of work tiles that follows the mouse. Decorative, hidden from screen readers and the keyboard (the grid below holds the same work).

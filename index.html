@@ -34,16 +34,14 @@ a{color:inherit}
 
 /* Buttons: fill grows from where the cursor enters, letters roll up */
 .btn{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--white);background:transparent;color:var(--white);font:500 var(--t-small) var(--sans);text-decoration:none;cursor:pointer;transition:color .45s var(--ease)}
-.btn::after{content:"";position:absolute;z-index:-1;left:var(--mx,50%);top:var(--my,50%);width:220%;aspect-ratio:1;border-radius:50%;background:var(--white);filter:blur(5px);transform:translate(-50%,-50%) scale(0);transition:transform 1s cubic-bezier(.45,0,.2,1)}
-.btn:hover{color:var(--black)}
-.btn:hover::after{transform:translate(-50%,-50%) scale(1)}
-.btn.primary{background:var(--rec);border-color:var(--rec);color:var(--black)}
-.btn.primary::after{background:var(--white)}
-.btn.primary:hover{color:var(--black);border-color:var(--white)}
+/* liquid fill (Griflan): a white copy of the button sits on top and is revealed by a liquid mask (script: Liquid) */
+.bfill{position:absolute;inset:-1px;display:flex;align-items:center;justify-content:center;border-radius:inherit;background:var(--white);color:var(--black);pointer-events:none;-webkit-mask-image:linear-gradient(#0000,#0000);mask-image:linear-gradient(#0000,#0000)}
+.btn.primary{background:var(--rec);border-color:var(--rec);color:var(--white)}
+.btn.primary .bfill{color:var(--rec)}
 .btn.quiet{border-color:#ffffff38}
 .btn[aria-pressed=true]{background:var(--white);color:var(--black);border-color:var(--white)}
-.btn .bi{display:inline-block;transition:transform .5s var(--spring)}
-.btn:active .bi{transform:scale(.92)}
+.btn{transition:transform .5s var(--spring)}
+.btn:active{transform:scale(.96)}
 .roll{display:inline-flex;overflow:hidden;line-height:1.3;height:1.3em;white-space:pre}
 .roll .ch{display:inline-block;text-shadow:0 1.3em 0 currentColor;transition:transform .55s var(--ease);transition-delay:calc(var(--i)*14ms)}
 .rl:hover .roll .ch{transform:translateY(-1.3em)}
@@ -95,16 +93,16 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 .name.done{overflow:visible}
 .name{position:relative}
 .name.done span{animation:none;transform:none}
-/* liquid fill (Griflan): a copy of the name filled with a flowing red-pink-purple gradient,
-   shown only inside two soft blobs that follow the cursor at different speeds */
+/* liquid fill (Griflan): a copy of the name filled with a flowing, glowing gradient,
+   revealed by a liquid mask that pours in, streaks and drips (script: Liquid) */
 .nfill{position:absolute;inset:0;display:flex;padding:inherit;pointer-events:none;color:transparent;visibility:hidden;
-  background:linear-gradient(100deg,#ff3b30,#ff2d6f 30%,#a23cf0 55%,#ff2d6f 78%,#ff3b30);background-size:170% 100%;
+  background:linear-gradient(100deg,#ff3b30,#ff6a3d 16%,#ffd3c4 28%,#ff2d6f 42%,#a23cf0 60%,#ff2d6f 80%,#ff3b30);background-size:200% 100%;
+  filter:drop-shadow(0 0 .025em #ff6a8a99);
   -webkit-background-clip:text;background-clip:text;animation:flow 5s linear infinite;
-  -webkit-mask-image:radial-gradient(circle var(--r1,0px) at var(--x1,0) var(--y1,0),#000 55%,#0000 100%),radial-gradient(circle var(--r2,0px) at var(--x2,0) var(--y2,0),#000 45%,#0000 100%);
-  mask-image:radial-gradient(circle var(--r1,0px) at var(--x1,0) var(--y1,0),#000 55%,#0000 100%),radial-gradient(circle var(--r2,0px) at var(--x2,0) var(--y2,0),#000 45%,#0000 100%)}
+  -webkit-mask-image:linear-gradient(#0000,#0000);mask-image:linear-gradient(#0000,#0000)}
 .name.done .nfill{visibility:visible}
 .nfill span{display:inline-block}
-@keyframes flow{to{background-position:170% 0}}
+@keyframes flow{to{background-position:200% 0}}
 .red{color:var(--rec);font-style:italic;padding-right:.04em}
 @keyframes up{to{transform:none}}
 .hrow{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;opacity:0;animation:fade 1s .9s var(--ease) forwards}
@@ -295,11 +293,39 @@ function draw(){
 const seaRO=new ResizeObserver(()=>{size();draw()});seaRO.observe(cv);
 
 
-/* name: letters turn italic as the cursor passes */
 setTimeout(()=>$('#name').classList.add('done'),still?0:1700);
-const nameEl=$('#name'),nfill=$('.nfill');let nx=0,ny=0,ntx=0,nty=0,nr=0,ntr=0,n2x=0,n2y=0,n2r=0;
-nameEl.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;ntx=e.clientX;nty=e.clientY;if(nr<2){nx=n2x=ntx;ny=n2y=nty}ntr=Math.max(220,nameEl.offsetHeight*1.4)});
-nameEl.addEventListener('pointerleave',e=>{ntx=e.clientX;nty=e.clientY;ntr=0});
+
+/* Liquid: a mask made of one main blob that follows the cursor with lag, plus a trail of
+   smaller blobs thrown off by movement that keep their momentum, sag downward and fade.
+   Soft-edged radial gradients, so the overlaps smear together like ink with a glow. */
+class Liquid{
+  constructor(layer,o){this.el=layer;this.o=o;this.on=false;this.px=0;this.py=0;this.lx=null;this.ly=null;this.m={x:0,y:0,r:0,t:0};this.p=[];this.idle=true}
+  move(cx,cy){const r=this.el.getBoundingClientRect();if(!r.width){if(this.on)this.off();return}const o=this.o,x=cx-r.left,y=cy-r.top,
+      inside=x>=0&&y>=0&&x<=r.width&&y<=r.height,near=x>=-o.reach&&y>=-o.reach&&x<=r.width+o.reach&&y<=r.height+o.reach;
+    if(near&&!this.on){this.m.x=x;this.m.y=y;this.lx=x;this.ly=y}
+    this.on=near;this.px=x;this.py=y;this.w=r.width;this.h=r.height;
+    this.m.t=inside?o.full(r):near?o.near(r):0;
+    if(near&&this.lx!==null){const dx=x-this.lx,dy=y-this.ly,d=Math.hypot(dx,dy);
+      if(d>3&&this.p.length<34)this.p.push({x,y,vx:dx*.32,vy:dy*.32,r:o.blob(r)*(.55+Math.random()*.5),l:1})}
+    this.lx=near?x:null;this.ly=near?y:null;this.idle=false}
+  off(){this.on=false;this.m.t=0;this.lx=null}
+  step(){if(this.idle)return;const m=this.m,o=this.o;
+    m.x=lerp(m.x,this.px,.09);m.y=lerp(m.y,this.py,.09);m.r=lerp(m.r,m.t,m.t>m.r?.05:.07);if(m.t===0&&m.r<.6)m.r=0;
+    const L=[];if(m.r>0)L.push(`radial-gradient(circle ${m.r.toFixed(1)}px at ${m.x.toFixed(1)}px ${m.y.toFixed(1)}px,#000 ${o.core}%,#0000 100%)`);
+    this.p=this.p.filter(q=>{q.x+=q.vx;q.y+=q.vy;q.vx*=.9;q.vy=q.vy*.9+o.g;q.l-=o.fade;
+      if(q.l<=0)return false;const rr=q.r*Math.sin(Math.min(1,q.l)*Math.PI/2);
+      L.push(`radial-gradient(circle ${rr.toFixed(1)}px at ${q.x.toFixed(1)}px ${q.y.toFixed(1)}px,#000 30%,#0000 100%)`);return true});
+    const v=L.length?L.join(','):'linear-gradient(#0000,#0000)';this.el.style.webkitMaskImage=v;this.el.style.maskImage=v;
+    if(!L.length&&!this.on)this.idle=true}
+}
+const liquids=[];
+if(fine&&!still){
+  liquids.push(new Liquid($('.nfill'),{reach:0,core:52,g:.12,fade:.014,full:r=>r.height*1.35,near:()=>0,blob:r=>r.height*.55}));
+  $$('.btn').forEach(b=>{const f=document.createElement('span');f.className='bfill';f.setAttribute('aria-hidden','true');f.innerHTML=b.querySelector('.bi').innerHTML;b.append(f);
+    liquids.push(new Liquid(f,{reach:46,core:62,g:.22,fade:.02,full:r=>Math.hypot(r.width,r.height)*1.1,near:r=>r.height*.55,blob:r=>r.height*.75}))});
+  addEventListener('pointermove',e=>{if(e.pointerType==='mouse')liquids.forEach(l=>l.move(e.clientX,e.clientY))},{passive:true});
+  document.addEventListener('pointerout',e=>{if(!e.relatedTarget)liquids.forEach(l=>l.off())});
+}
 
 /* nav */
 addEventListener('scroll',()=>$('#nav').classList.toggle('solid',scrollY>innerHeight*.7),{passive:true});
@@ -319,11 +345,6 @@ const cards=$$('.card').map(k=>({k,f:k.querySelector('.frame'),x:0,tx:0,l:0,tl:0
 cards.forEach(c=>{c.k.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=c.k.getBoundingClientRect();c.tx=(e.clientX-r.left)/r.width-.5;c.tl=-6});
   c.k.addEventListener('pointerleave',()=>{c.tx=0;c.tl=0;c.ts=1});
   c.k.addEventListener('pointerdown',()=>{c.ts=.985});c.k.addEventListener('pointerup',()=>{c.ts=1})});
-const setOrigin=(b,e)=>{const r=b.getBoundingClientRect();b.style.setProperty('--mx',e.clientX-r.left+'px');b.style.setProperty('--my',e.clientY-r.top+'px')};
-const mags=$$('.mag').map(b=>({b,x:0,y:0,tx:0,ty:0,bx:0,by:0,px:null,py:null}));
-mags.forEach(m=>{m.b.addEventListener('pointerenter',e=>setOrigin(m.b,e));
-  m.b.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=m.b.getBoundingClientRect();m.px=e.clientX-r.left;m.py=e.clientY-r.top;if(m.bx===0&&m.by===0){m.bx=m.px;m.by=m.py}m.tx=(e.clientX-r.left-r.width/2)*.3;m.ty=(e.clientY-r.top-r.height/2)*.4});
-  m.b.addEventListener('pointerleave',e=>{setOrigin(m.b,e);m.tx=0;m.ty=0;m.px=null;m.bx=0;m.by=0})});
 
 /* cursor */
 const cur=$('#cur'),ring=$('#ring');let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
@@ -337,11 +358,7 @@ function frame(){
   drift+=.0025;wx=lerp(wx,tx,.06);wy=lerp(wy,ty,.06);
   $('#plane').style.transform=`rotateX(${52-wy*8}deg) rotateZ(${-14+wx*6}deg) translate3d(${-wx*220+Math.sin(drift)*260}px,${-wy*160}px,0)`;
     cards.forEach(c=>{c.x=lerp(c.x,c.tx,.1);c.l=lerp(c.l,c.tl,.12);c.s=lerp(c.s,c.ts,.25);c.f.style.transform=`translateY(${c.l}px) rotateY(${c.x*14}deg) scale(${c.s})`});
-  mags.forEach(m=>{m.x=lerp(m.x,m.tx,.15);m.y=lerp(m.y,m.ty,.15);m.b.style.transform=`translate(${m.x}px,${m.y}px)`;
-    if(m.px!==null&&m.tx!==0){m.bx=lerp(m.bx,m.px,.12);m.by=lerp(m.by,m.py,.12);m.b.style.setProperty('--mx',m.bx+'px');m.b.style.setProperty('--my',m.by+'px')}});
-  nx=lerp(nx,ntx,.14);ny=lerp(ny,nty,.14);n2x=lerp(n2x,ntx,.05);n2y=lerp(n2y,nty,.05);
-  nr=lerp(nr,ntr,ntr?.06:.035);n2r=lerp(n2r,ntr*.8,ntr?.04:.05);if(!ntr&&nr<1){nr=0;n2r=0}
-  if(nr||n2r){const r=nameEl.getBoundingClientRect(),st=nfill.style;st.setProperty('--x1',nx-r.left+'px');st.setProperty('--y1',ny-r.top+'px');st.setProperty('--r1',nr+'px');st.setProperty('--x2',n2x-r.left+'px');st.setProperty('--y2',n2y-r.top+'px');st.setProperty('--r2',n2r+'px')}
+  liquids.forEach(l=>l.step());
   cur.style.transform=`translate(${mx}px,${my}px)`;rx=lerp(rx,mx,.16);ry=lerp(ry,my,.16);ring.style.transform=`translate(${rx}px,${ry}px)`;
   requestAnimationFrame(frame)}
 if(still){$('#plane').style.transform='rotateX(52deg) rotateZ(-14deg)'}else frame();
