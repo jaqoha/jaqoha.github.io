@@ -66,7 +66,7 @@ class Surface {
   rect() { const r = this.el.getBoundingClientRect(), p = this.pad; return { left: r.left - p, top: r.top - p, width: r.width ? r.width + p * 2 : 0, height: r.height + p * 2 }; }
   reset() { this.gl?.getExtension('WEBGL_lose_context')?.loseContext(); this.gl = null; this.running = false; const c2 = this.c.cloneNode(); this.c.replaceWith(c2); this.c = c2; return this.init(); }
   /* solid mode: start drawing the letters on the canvas and tell the page to hide the HTML ones */
-  takeover() { if (!this.o.solid || this.live) return; if (!this.gl && !this.init()) return; this.draw(); this.live = true; this.c.style.opacity = 1; this.o.solid.onReady(); }
+  takeover() { if (!this.o.solid || this.live) return; if (this.gl && this.o.sig && this.o.sig() !== this.sig && !this.reset()) return; if (!this.gl && !this.init()) return; this.draw(); this.live = true; this.c.style.opacity = 1; this.o.solid.onReady(); }
   lost() { this.gl = null; this.running = false; if (this.live) { this.live = false; this.c.style.opacity = 0; this.o.solid.onLost(); } }
   draw() { const gl = this.gl, o = this.o;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.c.width, this.c.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -118,7 +118,7 @@ class Surface {
     const gl = this.gl, cv = document.createElement('canvas');
     cv.width = this.c.width; cv.height = this.c.height;
     const k = cv.width / this.w; const ctx = cv.getContext('2d'); ctx.scale(k, k);
-    this.o.paint(ctx, this.rect(), this.w, this.h);
+    this.o.paint(ctx, this.rect(), this.w, this.h); this.sig = this.o.sig ? this.o.sig() : '';
     gl.bindTexture(gl.TEXTURE_2D, this.fill);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -147,7 +147,7 @@ class Surface {
     const near = o.hit ? o.hit(cx, cy) : (x >= -o.reach && y >= -o.reach && x <= r.width + o.reach && y <= r.height + o.reach);
     this.inside = o.hit ? near : (x >= 0 && y >= 0 && x <= r.width && y <= r.height);
     if (near && !this.gl && !this.init()) return;
-    if (near && this.gl && (Math.abs(r.width - this.w) > 1 || Math.abs(r.height - this.h) > 1)) { if (!this.reset()) return; }
+    if (near && this.gl && (Math.abs(r.width - this.w) > 1 || Math.abs(r.height - this.h) > 1 || (this.lx === null && o.sig && o.sig() !== this.sig))) { if (!this.reset()) return; this.draw(); }
     if (near) {
       if (this.lx !== null) { const dx = x - this.lx, dy = y - this.ly; if (dx || dy) this.queue.push([x, y, dx, dy]); }
       else this.hoverT = 0;
@@ -191,10 +191,13 @@ const surfaces = [];
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') for (const s of surfaces) s.move(e.clientX, e.clientY); }, { passive: true });
 document.addEventListener('pointerout', e => { if (!e.relatedTarget) for (const s of surfaces) s.off(); });
 /* a solid surface is always on screen, so it must be redrawn when the layout changes */
-let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { for (const s of surfaces) if (s.live) { if (s.reset()) s.draw(); else s.lost(); } }, 120); });
+const relayout = () => { for (const s of surfaces) if (s.live && (!s.o.sig || s.o.sig() !== s.sig || !s.gl)) { if (s.reset()) s.draw(); else s.lost(); } };
+let rz; const later = () => { clearTimeout(rz); rz = setTimeout(relayout, 120); };
+addEventListener('resize', later); document.fonts?.addEventListener?.('loadingdone', later);
+const ro = window.ResizeObserver ? new ResizeObserver(later) : null;
 
 window.JQFluid = {
   ok: true,
-  attach(el, opts) { const s = new Surface(el, opts); s.queue = []; surfaces.push(s); return s; },
+  attach(el, opts) { const s = new Surface(el, opts); s.queue = []; surfaces.push(s); if (opts.solid && ro) ro.observe(el); return s; },
 };
 })();

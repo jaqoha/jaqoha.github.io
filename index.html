@@ -89,7 +89,7 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0009 0%,transparent 28%,transparent 46%,#000f 100%)}
 .hcap{position:relative;z-index:3;padding:0 var(--side) clamp(36px,6vh,64px)}
 .name{font-size:var(--t-name);margin:0 0 clamp(8px,1.6vh,20px) -.04em;display:flex;line-height:.9;padding:.04em 0 .08em;overflow:hidden}
-.name span{display:inline-block;transform:translateY(110%);animation:up 1.2s var(--ease) forwards;transition:transform .6s var(--spring)}
+.name span{display:inline-block;transform:translateY(110%);animation:up 1.2s var(--ease) forwards}
 .name.done{overflow:visible}
 .name{position:relative}
 .name.done span{animation:none;transform:none}
@@ -294,7 +294,9 @@ function draw(){
 const seaRO=new ResizeObserver(()=>{size();draw()});seaRO.observe(cv);
 
 
-setTimeout(()=>$('#name').classList.add('done'),still?0:1700);
+/* the intro is over when the last letter's animation ends (not after a fixed time: a slow load starts it late) */
+{const nm=$('#name'),fin=()=>nm.classList.add('done'),lastL=nm.querySelector(':scope > span:nth-child(6)');
+ if(still)fin();else{lastL.addEventListener('animationend',fin,{once:true});setTimeout(fin,4000)}}
 
 /* Liquid: a mask made of one main blob that follows the cursor with lag, plus a trail of
    smaller blobs thrown off by movement that keep their momentum, sag downward and fade.
@@ -332,11 +334,13 @@ function useFluid(){
   const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
   /* the name: the canvas draws the letters (white, red where the liquid is) from one shape, so they always line up */
   const ns=JQFluid.attach(name,{host:name,hit:onLetters,reach:0,force:9,trail:.55,trailR:h=>h*.2,pour:3.2,stir:60,exitPush:1.2,fillR:(w,h)=>h*.85,fillTime:.9,curl:30,velKeep:.99,inkKeep:1,inkDrain:.99,drainTime:1.1,suck:9,drainR:(w,h)=>w*.9,lo:.3,hi:.4,
+    sig:()=>{const r=name.getBoundingClientRect();return getComputedStyle(name).fontSize+letters.map(l=>{const b=l.getBoundingClientRect();return Math.round((b.left-r.left)*2)+','+Math.round((b.top-r.top)*2)}).join('|')},
     solid:{pad:16,grain:2.6,base:rgb('#edeae4'),top:rgb(RED.length===7?RED:'#ff3b30'),onReady(){name.classList.add('gl')},onLost(){name.classList.remove('gl')}},
     paint(ctx,r){const fs=parseFloat(getComputedStyle(name).fontSize);ctx.font=`900 ${fs}px Inter`;ctx.fillStyle='#fff';const m=ctx.measureText('H'),asc=m.fontBoundingBoxAscent,desc=m.fontBoundingBoxDescent;
       letters.forEach(l=>{const b=l.getBoundingClientRect();ctx.fillText(l.textContent,b.left-r.left,b.top-r.top+(b.height-(asc+desc))/2+asc)})}});
   /* take over only once the intro has finished and the font is ready */
-  const iv=setInterval(()=>{if(!name.classList.contains('done'))return;clearInterval(iv);document.fonts.load(`900 ${parseFloat(getComputedStyle(name).fontSize)}px Inter`,'JAQOH').then(()=>ns.takeover())},100);
+  const settled=()=>name.classList.contains('done')&&letters.every(l=>!l.getAnimations().length&&getComputedStyle(l).transform==='none');
+  const iv=setInterval(()=>{if(!settled())return;clearInterval(iv);document.fonts.load(`900 ${parseFloat(getComputedStyle(name).fontSize)}px Inter`,'JAQOH').then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(settled())ns.takeover()})))},100);
   $$('.btn').forEach(btn=>JQFluid.attach(btn,{reach:40,force:6,trail:.6,trailR:h=>h*.55,pour:4,stir:40,exitPush:1.4,fillR:(w,h)=>Math.max(w,h)*.85,fillTime:.7,curl:22,velKeep:.99,inkKeep:1,inkDrain:.99,drainTime:.9,suck:10,lo:.3,hi:.42,
     paint(ctx,r,w,h){const cs=getComputedStyle(btn),bi=btn.querySelector('.bi').getBoundingClientRect(),lab=btn.querySelector('[data-roll]').dataset.roll;
       ctx.fillStyle='#edeae4';ctx.fillRect(0,0,w,h);ctx.font=`${cs.fontWeight} ${parseFloat(cs.fontSize)}px Inter`;ctx.textBaseline='middle';
