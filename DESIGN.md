@@ -4,7 +4,7 @@ Portfolio of Jokūbas Vaitkevičius, video editor and graphic designer.
 Brief: dark and cinematic, bold but fast effects, video work first, works on phone and desktop.
 References: Griflan Labs (3D wall, fluid hover), AUGE (block wipe, cursor label), Tom de Koning (big serif name, dark).
 
-Idea: the site behaves like a camera viewfinder and an edit. Black like a video frame,
+Idea: the site behaves like an edit. Black like a video frame,
 white like subtitles, red like REC: the accent that marks what matters.
 
 ## Color
@@ -16,7 +16,7 @@ white like subtitles, red like REC: the accent that marks what matters.
 | `--line` | `#262626` | Dividers and outlines. |
 | `--white` | `#EDEAE4` | Text, primary button fill, focus ring. Warm subtitle white. |
 | `--mute` | `#8C8882` | Secondary text and captions (6.0:1 on black). |
-| `--rec` | `#FF3B30` | The accent: REC dot and timecode, the cut wipe, primary buttons, the cursor dot, and red italic accent words (hero line, "r" in Work, "hit", "sold out" in the bio, name letters on hover). |
+| `--rec` | `#FF3B30` | The accent: the cut wipe, the name's hover light, the header line, primary buttons, the cursor dot, and red italic accent words (hero line, "r" in Work, "hit", "sold out" in the bio, name letters on hover). |
 
 No gradients as decoration. The only gradient is the dark fade that keeps text readable over video.
 
@@ -36,7 +36,7 @@ One family: **Inter** (free, Google Fonts), variable weights 400 to 900 plus ita
 
 | Token | Size / line height | Use |
 |---|---|---|
-| `--t-name` | clamp(96px, 22vw, 380px) / 0.9 | The name |
+| `--t-name` | clamp(72px, 14.5vw, 300px) / 0.9, 21vw on phones | The name |
 | `--t-title` | clamp(64px, 12vw, 180px) / 0.92 | Section titles |
 | `--t-bio` | clamp(30px, 4.4vw, 64px) / 1.08 | Bio |
 | `--t-lead` | clamp(24px, 3vw, 40px) / 1.05 | Hero line, modal title |
@@ -57,13 +57,14 @@ Page side padding: max(4vw, 16px). Content width: 1400px. Section spacing: clamp
 
 ## Components
 
-- **Primary button**: red fill, black text. Hover: white fill grows from where the cursor enters and the letters roll up. Pressed: scales to .92.
-- **Secondary button**: white outline. Hover: white fill grows from the cursor's entry point.
+- **Primary button**: red fill, black text. Hover (Griflan style): a soft-edged white blob grows from where the cursor enters, follows the cursor with lag, and drains out toward where it leaves. Text stays still. While the nav button is hovered, a thin red line draws across the bottom of the header.
+- **Secondary button**: white outline. Hover: the same soft white blob fill.
 - **Filter**: secondary button; the selected one is filled white.
 - **Focus**: 2px white ring, 3px offset, on every control.
 - **Cursor** (mouse only): small red dot plus a ring that follows with lag and grows into a "Watch" bubble over videos.
-- **Viewfinder** (hero): corner brackets, REC dot with running timecode, format readout.
 - **Work card**: media frame, title and category under it. On hover the card lifts 6px, swings left and right with the cursor (rotateY, with inertia) and the image zooms to 1.05 inside the frame. Left-right only: an up-down tilt pushes the image out of its frame. No format tags.
+- **Name hover**: letters never move. A red-to-pink light follows the cursor inside the letters and fades when it leaves.
+- **Hero layout**: the name sits bottom-left and spans about 62% of the width on desktop (full width on phones). No viewfinder, no divider line.
 - **Cut**: a red block wipes up over the screen with the project title, then reveals the player.
 - **Work wall**: tilted 3D floor of work tiles that follows the mouse. Decorative, hidden from screen readers and the keyboard (the grid below holds the same work).
 

@@ -16,7 +16,7 @@
   color-scheme:dark;
   --black:#000;--raised:#141414;--line:#262626;--white:#edeae4;--mute:#8c8882;--rec:#ff3b30;
   --display:'Inter',system-ui,sans-serif;--sans:'Inter',system-ui,sans-serif;
-  --t-name:clamp(96px,22vw,380px);--t-title:clamp(64px,12vw,180px);--t-bio:clamp(30px,4.4vw,64px);--t-lead:clamp(24px,3vw,40px);--t-small:14px;--t-micro:12px;
+  --t-name:clamp(72px,14.5vw,300px);--t-title:clamp(64px,12vw,180px);--t-bio:clamp(30px,4.4vw,64px);--t-lead:clamp(24px,3vw,40px);--t-small:14px;--t-micro:12px;
   --side:max(4vw,16px);--section:clamp(80px,14vh,160px);--r-media:6px;
   --lift:0 40px 70px -25px rgb(0 0 0 / .8);
   --ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1);
@@ -34,7 +34,7 @@ a{color:inherit}
 
 /* Buttons: fill grows from where the cursor enters, letters roll up */
 .btn{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--white);background:transparent;color:var(--white);font:500 var(--t-small) var(--sans);text-decoration:none;cursor:pointer;transition:color .45s var(--ease)}
-.btn::after{content:"";position:absolute;z-index:-1;left:var(--mx,50%);top:var(--my,50%);width:250%;aspect-ratio:1;border-radius:50%;background:var(--white);transform:translate(-50%,-50%) scale(0);transition:transform .65s var(--ease)}
+.btn::after{content:"";position:absolute;z-index:-1;left:var(--mx,50%);top:var(--my,50%);width:220%;aspect-ratio:1;border-radius:50%;background:var(--white);filter:blur(5px);transform:translate(-50%,-50%) scale(0);transition:transform 1s cubic-bezier(.45,0,.2,1)}
 .btn:hover{color:var(--black)}
 .btn:hover::after{transform:translate(-50%,-50%) scale(1)}
 .btn.primary{background:var(--rec);border-color:var(--rec);color:var(--black)}
@@ -46,7 +46,8 @@ a{color:inherit}
 .btn:active .bi{transform:scale(.92)}
 .roll{display:inline-flex;overflow:hidden;line-height:1.3;height:1.3em;white-space:pre}
 .roll .ch{display:inline-block;text-shadow:0 1.3em 0 currentColor;transition:transform .55s var(--ease);transition-delay:calc(var(--i)*14ms)}
-:is(.btn,.rl):hover .roll .ch{transform:translateY(-1.3em)}
+.rl:hover .roll .ch{transform:translateY(-1.3em)}
+@media(max-width:600px){:root{--t-name:21vw}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -67,6 +68,8 @@ a{color:inherit}
 
 <style>
 nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px var(--side);transition:background .5s}
+nav::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,#ff3b3000 5%,var(--rec) 45%);transform:scaleX(0);transform-origin:right;transition:transform 1s var(--ease)}
+nav.lit::after{transform:scaleX(1)}
 nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .logo{font-size:26px;text-decoration:none}
 .links{display:flex;align-items:center;gap:4px}
@@ -88,34 +91,22 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 .hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;display:grid;align-items:end}
 .hero canvas{position:absolute;inset:0;width:100%;height:100%}
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0009 0%,transparent 28%,transparent 46%,#000f 100%)}
-.vf{position:absolute;z-index:2;inset:76px var(--side) 18px;pointer-events:none}
-.vf i{position:absolute;width:26px;height:26px;border:0 solid #edeae2b0}
-.vf i:nth-child(1){left:0;top:0;border-width:1px 0 0 1px}.vf i:nth-child(2){right:0;top:0;border-width:1px 1px 0 0}
-.vf i:nth-child(3){left:0;bottom:0;border-width:0 0 1px 1px}.vf i:nth-child(4){right:0;bottom:0;border-width:0 1px 1px 0}
-.read{position:absolute;top:14px;left:18px;right:18px;display:flex;justify-content:space-between;gap:12px;font:500 var(--t-micro) var(--sans);color:#edeae2d0;font-variant-numeric:tabular-nums}
-.rec{display:inline-flex;align-items:center;gap:8px;color:var(--rec)}
-.rec::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rec);animation:blink 1.2s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
 .hcap{position:relative;z-index:3;padding:0 var(--side) clamp(36px,6vh,64px)}
 .name{font-size:var(--t-name);margin:0 0 clamp(8px,1.6vh,20px) -.04em;display:flex;line-height:.9;padding:.04em 0 .08em;overflow:hidden}
 .name span{display:inline-block;transform:translateY(110%);animation:up 1.2s var(--ease) forwards;transition:transform .6s var(--spring)}
 .name.done{overflow:visible}
-.name.done span{animation:none;transform:none;transition:transform .7s var(--ease),color .5s var(--ease)}
-.name.done span.on{color:var(--rec);transform:translateY(-3%) skewX(-12deg)}
+.name.done span{animation:none;transform:none;color:transparent;background:radial-gradient(circle var(--nr,0px) at var(--nx,50%) var(--ny,50%),var(--rec) 0%,#e0245e 45%,#e0245e00 100%),var(--white);-webkit-background-clip:text;background-clip:text}
 .red{color:var(--rec);font-style:italic;padding-right:.04em}
 @keyframes up{to{transform:none}}
-.hrow{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;border-top:1px solid #edeae240;padding-top:18px;opacity:0;animation:fade 1s .9s var(--ease) forwards}
+.hrow{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;opacity:0;animation:fade 1s .9s var(--ease) forwards}
 .hline{font-size:var(--t-lead);max-width:22ch;margin:0;line-height:1.05;font-weight:800;letter-spacing:-.04em}
 .hmeta{color:var(--mute);font-size:var(--t-small);text-align:right;margin:0}
 .hmeta b{color:var(--white);font-weight:500;display:block}
 @keyframes fade{to{opacity:1}}
-@media(max-width:600px){.hmeta{text-align:left}.read span:last-child{max-width:14ch;text-align:right}}
+@media(max-width:600px){.hmeta{text-align:left}}
 </style>
 <header class="hero" id="top">
   <canvas id="sea" aria-hidden="true"></canvas>
-  <div class="vf" aria-hidden="true"><i></i><i></i><i></i><i></i>
-    <div class="read"><span class="rec" id="tc">00:00:00:00</span><span>Placeholder footage</span></div>
-  </div>
   <div class="hcap">
     <h1 class="name disp grain" id="name" aria-label="Jaqoha"><span aria-hidden="true">J</span><span aria-hidden="true" style="animation-delay:.07s">A</span><span aria-hidden="true" style="animation-delay:.14s">Q</span><span aria-hidden="true" style="animation-delay:.21s">O</span><span aria-hidden="true" style="animation-delay:.28s">H</span><span aria-hidden="true" style="animation-delay:.35s">A</span></h1>
     <div class="hrow">
@@ -294,13 +285,12 @@ function draw(){
 }
 const seaRO=new ResizeObserver(()=>{size();draw()});seaRO.observe(cv);
 
-/* running timecode, 25 fps */
-const t0=performance.now(),tc=$('#tc'),pad=n=>String(n).padStart(2,'0');
-const tick=()=>{const f=Math.floor((performance.now()-t0)/40),s=Math.floor(f/25);tc.textContent=`${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}:${pad(f%25)}`};
 
 /* name: letters turn italic as the cursor passes */
 setTimeout(()=>$('#name').classList.add('done'),still?0:1700);
-$$('#name span').forEach(l=>l.addEventListener('pointerenter',()=>{if(still)return;l.classList.add('on');clearTimeout(l._t);l._t=setTimeout(()=>l.classList.remove('on'),900)}));
+const nameEl=$('#name'),nl=$$('#name span');let nx=0,ny=0,ntx=0,nty=0,nr=0,ntr=0;
+nameEl.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;ntx=e.clientX;nty=e.clientY;if(!nr){nx=ntx;ny=nty}ntr=Math.max(180,nameEl.offsetHeight*1.1)});
+nameEl.addEventListener('pointerleave',()=>{ntr=0});
 
 /* nav */
 addEventListener('scroll',()=>$('#nav').classList.toggle('solid',scrollY>innerHeight*.7),{passive:true});
@@ -320,11 +310,12 @@ const cards=$$('.card').map(k=>({k,f:k.querySelector('.frame'),x:0,tx:0,l:0,tl:0
 cards.forEach(c=>{c.k.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=c.k.getBoundingClientRect();c.tx=(e.clientX-r.left)/r.width-.5;c.tl=-6});
   c.k.addEventListener('pointerleave',()=>{c.tx=0;c.tl=0;c.ts=1});
   c.k.addEventListener('pointerdown',()=>{c.ts=.985});c.k.addEventListener('pointerup',()=>{c.ts=1})});
+const navBtn=$('nav .btn.primary');navBtn.addEventListener('pointerenter',()=>$('#nav').classList.add('lit'));navBtn.addEventListener('pointerleave',()=>$('#nav').classList.remove('lit'));
 const setOrigin=(b,e)=>{const r=b.getBoundingClientRect();b.style.setProperty('--mx',e.clientX-r.left+'px');b.style.setProperty('--my',e.clientY-r.top+'px')};
-const mags=$$('.mag').map(b=>({b,x:0,y:0,tx:0,ty:0}));
+const mags=$$('.mag').map(b=>({b,x:0,y:0,tx:0,ty:0,bx:0,by:0,px:null,py:null}));
 mags.forEach(m=>{m.b.addEventListener('pointerenter',e=>setOrigin(m.b,e));
-  m.b.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=m.b.getBoundingClientRect();m.tx=(e.clientX-r.left-r.width/2)*.3;m.ty=(e.clientY-r.top-r.height/2)*.4});
-  m.b.addEventListener('pointerleave',e=>{setOrigin(m.b,e);m.tx=0;m.ty=0})});
+  m.b.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=m.b.getBoundingClientRect();m.px=e.clientX-r.left;m.py=e.clientY-r.top;if(m.bx===0&&m.by===0){m.bx=m.px;m.by=m.py}m.tx=(e.clientX-r.left-r.width/2)*.3;m.ty=(e.clientY-r.top-r.height/2)*.4});
+  m.b.addEventListener('pointerleave',e=>{setOrigin(m.b,e);m.tx=0;m.ty=0;m.px=null;m.bx=0;m.by=0})});
 
 /* cursor */
 const cur=$('#cur'),ring=$('#ring');let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
@@ -333,15 +324,18 @@ if(fine&&!still){document.body.classList.add('cc');
     const onWork=tg&&tg.closest('.card,.tile');ring.classList.toggle('big',!!onWork);ring.classList.toggle('hide',!onWork&&!!(tg&&tg.closest('.btn,a')))})}
 
 function frame(){
-  t+=.016;tick();
+  t+=.016;
   if(cv.getBoundingClientRect().bottom>0)draw();
   drift+=.0025;wx=lerp(wx,tx,.06);wy=lerp(wy,ty,.06);
   $('#plane').style.transform=`rotateX(${52-wy*8}deg) rotateZ(${-14+wx*6}deg) translate3d(${-wx*220+Math.sin(drift)*260}px,${-wy*160}px,0)`;
     cards.forEach(c=>{c.x=lerp(c.x,c.tx,.1);c.l=lerp(c.l,c.tl,.12);c.s=lerp(c.s,c.ts,.25);c.f.style.transform=`translateY(${c.l}px) rotateY(${c.x*14}deg) scale(${c.s})`});
-  mags.forEach(m=>{m.x=lerp(m.x,m.tx,.15);m.y=lerp(m.y,m.ty,.15);m.b.style.transform=`translate(${m.x}px,${m.y}px)`});
+  mags.forEach(m=>{m.x=lerp(m.x,m.tx,.15);m.y=lerp(m.y,m.ty,.15);m.b.style.transform=`translate(${m.x}px,${m.y}px)`;
+    if(m.px!==null&&m.tx!==0){m.bx=lerp(m.bx,m.px,.12);m.by=lerp(m.by,m.py,.12);m.b.style.setProperty('--mx',m.bx+'px');m.b.style.setProperty('--my',m.by+'px')}});
+  nx=lerp(nx,ntx,.12);ny=lerp(ny,nty,.12);nr=lerp(nr,ntr,.08);if(nr<1&&ntr===0)nr=0;
+  if(nameEl.classList.contains('done'))nl.forEach(l=>{const r=l.getBoundingClientRect();l.style.setProperty('--nx',nx-r.left+'px');l.style.setProperty('--ny',ny-r.top+'px');l.style.setProperty('--nr',nr+'px')});
   cur.style.transform=`translate(${mx}px,${my}px)`;rx=lerp(rx,mx,.16);ry=lerp(ry,my,.16);ring.style.transform=`translate(${rx}px,${ry}px)`;
   requestAnimationFrame(frame)}
-if(still){$('#plane').style.transform='rotateX(52deg) rotateZ(-14deg)';tick()}else frame();
+if(still){$('#plane').style.transform='rotateX(52deg) rotateZ(-14deg)'}else frame();
 
 /* the cut: red wipe, then the player */
 const wipe=$('#wipe'),modal=$('#modal');let last=null;
