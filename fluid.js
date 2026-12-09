@@ -1,7 +1,9 @@
 /* Fluid hover (WebGL2), desktop only.
    A small stable-fluids simulation (velocity, curl, pressure) moves "ink" around.
-   Where the ink is, a copy of the element's fill (red letters, or the white button with its label)
-   is drawn on a canvas laid over the element. Loaded only on devices with a mouse (see index.html).
+   Buttons: where the ink is, a copy of the button's hover look is drawn on a canvas laid over it.
+   Name ("solid" mode): the canvas draws the letters itself, white where there is no ink and red where
+   there is, from ONE text shape, so the two colours can never be out of line with each other.
+   The grain on the letter edges is done in the same shader. Loaded only on devices with a mouse (see index.html).
    Exposes window.JQFluid = {ok, attach(el, opts)}. */
 (() => {
 'use strict';
@@ -34,6 +36,18 @@ const FS = {
   scale: H + `uniform sampler2D uT; uniform float uK; void main(){ o=vec4(texture(uT,vUv).rgb*uK,1.); }`,
   show: H + `uniform sampler2D uInk; uniform sampler2D uFill; uniform float uLo; uniform float uHi;
     void main(){ float a=smoothstep(uLo,uHi,texture(uInk,vUv).r); o=texture(uFill,vec2(vUv.x,1.-vUv.y))*a; }`,
+  showSolid: H + `uniform sampler2D uInk; uniform sampler2D uFill; uniform float uLo; uniform float uHi;
+    uniform vec3 uBase; uniform vec3 uTop; uniform float uGrain; uniform float uDpr; uniform vec2 uCss;
+    float h1(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+    float A(vec2 uv){ return texture(uFill,vec2(uv.x,1.-uv.y)).a; }
+    void main(){
+      vec2 p=gl_FragCoord.xy/uDpr; float acc=0.;
+      for(int i=0;i<5;i++){ vec2 k = i==0?vec2(0.):i==1?vec2(1.,0.):i==2?vec2(-1.,0.):i==3?vec2(0.,1.):vec2(0.,-1.);
+        vec2 c=floor(p+k); vec2 d=(vec2(h1(c),h1(c+37.7))-.5)*uGrain;
+        acc+=A(vUv+(k*.7+d)/uCss); }
+      float al=smoothstep(.42,.58,acc/5.);
+      float a=smoothstep(uLo,uHi,texture(uInk,vUv).r);
+      o=vec4(mix(uBase,uTop,a)*al,al); }`,
 };
 
 class Surface {
@@ -41,16 +55,31 @@ class Surface {
     this.el = el; this.o = opts;
     const c = this.c = document.createElement('canvas');
     c.setAttribute('aria-hidden', 'true');
-    c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:inherit';
-    (opts.host || el).append(c);
+    this.pad = opts.solid ? opts.solid.pad : 0;
+    c.style.cssText = this.pad
+      ? `position:absolute;left:${-this.pad}px;top:${-this.pad}px;width:calc(100% + ${this.pad * 2}px);height:calc(100% + ${this.pad * 2}px);pointer-events:none;opacity:0;transition:opacity .25s`
+      : 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:inherit';
+    (opts.host || el).append(c); this.live = false;
     this.on = false; this.drainT = 1; this.ex = 0; this.ey = 0; this.px = 0; this.py = 0; this.lx = null; this.ly = null; this.hoverT = 0; this.quiet = 0; this.running = false; this.gl = null;
   }
+  /* the element's box, grown by the padding (so grainy edges are not cut off) */
+  rect() { const r = this.el.getBoundingClientRect(), p = this.pad; return { left: r.left - p, top: r.top - p, width: r.width ? r.width + p * 2 : 0, height: r.height + p * 2 }; }
+  reset() { this.gl?.getExtension('WEBGL_lose_context')?.loseContext(); this.gl = null; this.running = false; const c2 = this.c.cloneNode(); this.c.replaceWith(c2); this.c = c2; return this.init(); }
+  /* solid mode: start drawing the letters on the canvas and tell the page to hide the HTML ones */
+  takeover() { if (!this.o.solid || this.live) return; if (!this.gl && !this.init()) return; this.draw(); this.live = true; this.c.style.opacity = 1; this.o.solid.onReady(); }
+  lost() { this.gl = null; this.running = false; if (this.live) { this.live = false; this.c.style.opacity = 0; this.o.solid.onLost(); } }
+  draw() { const gl = this.gl, o = this.o;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.c.width, this.c.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    if (o.solid) this.pass('showSolid', null, (U, tex) => { tex('uInk', this.ink.r.t); tex('uFill', this.fill); gl.uniform1f(U.uLo, o.lo); gl.uniform1f(U.uHi, o.hi);
+      gl.uniform3fv(U.uBase, o.solid.base); gl.uniform3fv(U.uTop, o.solid.top); gl.uniform1f(U.uGrain, o.solid.grain); gl.uniform1f(U.uDpr, this.c.width / this.w); gl.uniform2f(U.uCss, this.w, this.h); });
+    else this.pass('show', null, (U, tex) => { tex('uInk', this.ink.r.t); tex('uFill', this.fill); gl.uniform1f(U.uLo, o.lo); gl.uniform1f(U.uHi, o.hi); }); }
   init() {
-    const r = this.el.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    const r = this.rect(), dpr = Math.min(devicePixelRatio || 1, 2);
     this.w = r.width; this.h = r.height;
     const c = this.c; c.width = Math.max(2, Math.round(r.width * dpr)); c.height = Math.max(2, Math.round(r.height * dpr));
-    const gl = this.gl = c.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: false, preserveDrawingBuffer: false });
+    const gl = this.gl = c.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: false, preserveDrawingBuffer: !!this.o.solid });
     if (!gl) return false;
+    c.addEventListener('webglcontextlost', e => { e.preventDefault(); if (this.c === c) this.lost(); });
     gl.getExtension('EXT_color_buffer_float');
     const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; };
     const vs = sh(gl.VERTEX_SHADER, VS);
@@ -89,7 +118,7 @@ class Surface {
     const gl = this.gl, cv = document.createElement('canvas');
     cv.width = this.c.width; cv.height = this.c.height;
     const k = cv.width / this.w; const ctx = cv.getContext('2d'); ctx.scale(k, k);
-    this.o.paint(ctx, this.el.getBoundingClientRect(), this.w, this.h);
+    this.o.paint(ctx, this.rect(), this.w, this.h);
     gl.bindTexture(gl.TEXTURE_2D, this.fill);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -113,12 +142,12 @@ class Surface {
       this.pass('clampInk', this.ink.w, (U, tex) => tex('uT', this.ink.r.t)); this.ink.swap(); }
   }
   move(cx, cy) {
-    const r = this.el.getBoundingClientRect(); if (!r.width) { this.on = false; return; }
+    const r = this.rect(); if (!r.width) { this.on = false; return; }
     const o = this.o, x = cx - r.left, y = cy - r.top;
     const near = o.hit ? o.hit(cx, cy) : (x >= -o.reach && y >= -o.reach && x <= r.width + o.reach && y <= r.height + o.reach);
     this.inside = o.hit ? near : (x >= 0 && y >= 0 && x <= r.width && y <= r.height);
     if (near && !this.gl && !this.init()) return;
-    if (near && this.gl && (Math.abs(r.width - this.w) > 1 || Math.abs(r.height - this.h) > 1)) { this.gl.getExtension('WEBGL_lose_context')?.loseContext(); this.gl = null; const c2 = this.c.cloneNode(); this.c.replaceWith(c2); this.c = c2; if (!this.init()) return; }
+    if (near && this.gl && (Math.abs(r.width - this.w) > 1 || Math.abs(r.height - this.h) > 1)) { if (!this.reset()) return; }
     if (near) {
       if (this.lx !== null) { const dx = x - this.lx, dy = y - this.ly; if (dx || dy) this.queue.push([x, y, dx, dy]); }
       else this.hoverT = 0;
@@ -129,7 +158,7 @@ class Surface {
   off() { this.on = false; this.lx = null; }
   wake() { if (!this.running) { this.running = true; this.last = performance.now(); requestAnimationFrame(t => this.frame(t)); } }
   frame(now) {
-    const gl = this.gl; if (!gl) { this.running = false; return; }
+    const gl = this.gl; if (!gl || gl.isContextLost()) { this.running = false; return; }
     const dt = Math.min(.033, (now - this.last) / 1000); this.last = now;
     const o = this.o, S = this.sim;
     for (const [x, y, dx, dy, exit] of this.queue.splice(0)) this.splat(x, y, dx * o.force, dy * o.force, exit ? 0 : (this.inside ? o.trail : o.trail * .35), o.trailR(this.h) * (exit ? 1.6 : 1));
@@ -145,13 +174,14 @@ class Surface {
     this.pass('advect', this.vel.w, (U, tex) => { tex('uV', this.vel.r.t); tex('uS', this.vel.r.t); gl.uniform2f(U.uSize, this.w, this.h); gl.uniform1f(U.uDt, dt); gl.uniform1f(U.uDis, Math.pow(o.velKeep, dt * 60)); }); this.vel.swap();
     const keep = this.on && this.inside ? o.inkKeep : o.inkDrain;
     this.pass('advect', this.ink.w, (U, tex) => { tex('uV', this.vel.r.t); tex('uS', this.ink.r.t); gl.uniform2f(U.uSize, this.w, this.h); gl.uniform1f(U.uDt, dt); gl.uniform1f(U.uDis, Math.pow(keep, dt * 60)); }); this.ink.swap();
-    gl.clearColor(0, 0, 0, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.c.width, this.c.height); gl.clear(gl.COLOR_BUFFER_BIT);
-    this.pass('show', null, (U, tex) => { tex('uInk', this.ink.r.t); tex('uFill', this.fill); gl.uniform1f(U.uLo, o.lo); gl.uniform1f(U.uHi, o.hi); });
+    this.draw();
     if (!this.on && this.drainT < 1) { this.drainT = Math.min(1, this.drainT + dt / o.drainTime); const e = this.drainT * this.drainT, j = this.h * .25, R = (o.drainR || o.fillR)(this.w, this.h);
       this.splat(this.ex + (Math.random() - .5) * j, this.ey + (Math.random() - .5) * j, 0, 0, -o.suck * dt, R * (.2 + 1.3 * e)); }
     if (this.on) this.drainT = 1;
     if (!this.on) this.quiet += dt;
-    if (this.quiet > 4) { this.running = false; gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return; }
+    if (this.quiet > 4) { this.running = false;
+      for (const f of [this.ink.r, this.ink.w, this.vel.r, this.vel.w]) { gl.bindFramebuffer(gl.FRAMEBUFFER, f.f); gl.viewport(0, 0, f.w, f.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+      this.draw(); return; }
     requestAnimationFrame(t => this.frame(t));
   }
 }
@@ -160,6 +190,8 @@ function gl2(U, s, u, v, rad, a, b, c) { const gl = s.gl; gl.uniform2f(U.uPoint,
 const surfaces = [];
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') for (const s of surfaces) s.move(e.clientX, e.clientY); }, { passive: true });
 document.addEventListener('pointerout', e => { if (!e.relatedTarget) for (const s of surfaces) s.off(); });
+/* a solid surface is always on screen, so it must be redrawn when the layout changes */
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { for (const s of surfaces) if (s.live) { if (s.reset()) s.draw(); else s.lost(); } }, 120); });
 
 window.JQFluid = {
   ok: true,
