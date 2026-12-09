@@ -8,14 +8,14 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23FF3B30'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..900;1,14..32,800..900&display=swap" rel="stylesheet">
 <style>
 /* Tokens: see DESIGN.md. The site behaves like a camera viewfinder and an edit:
    video black, subtitle white, red only for REC and the cut. */
 :root{
   color-scheme:dark;
   --black:#000;--raised:#141414;--line:#262626;--white:#edeae4;--mute:#8c8882;--rec:#ff3b30;
-  --serif:'Instrument Serif',Georgia,serif;--sans:'Inter Tight',system-ui,sans-serif;
+  --display:'Inter',system-ui,sans-serif;--sans:'Inter',system-ui,sans-serif;
   --t-name:clamp(96px,22vw,380px);--t-title:clamp(64px,12vw,180px);--t-bio:clamp(30px,4.4vw,64px);--t-lead:clamp(24px,3vw,40px);--t-small:14px;--t-micro:12px;
   --side:max(4vw,16px);--section:clamp(80px,14vh,160px);--r-media:6px;
   --lift:0 40px 70px -25px rgb(0 0 0 / .8);
@@ -25,7 +25,11 @@
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--black);color:var(--white);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
 a{color:inherit}
-.serif{font-family:var(--serif);font-weight:400;line-height:1}
+/* display type: Inter Black squeezed tight, like a title card */
+.disp{font-family:var(--display);font-weight:900;letter-spacing:-.06em;line-height:.92}
+/* grain: rough, dissolved edges on big type only (see #grain filters at the end of the page) */
+.grain{filter:url(#grain-lg)}
+.grain-md{filter:url(#grain-md)}
 :focus-visible{outline:2px solid var(--white);outline-offset:3px}
 
 /* Buttons: fill grows from where the cursor enters, letters roll up */
@@ -64,14 +68,14 @@ a{color:inherit}
 <style>
 nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px var(--side);transition:background .5s}
 nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.logo{font-size:28px;text-decoration:none}
+.logo{font-size:26px;text-decoration:none}
 .links{display:flex;align-items:center;gap:4px}
 .links a.rl{padding:10px 14px;text-decoration:none;font-size:var(--t-small);color:var(--mute);transition:color .4s}
 .links a.rl:hover{color:var(--white)}
 @media(max-width:700px){.links a.rl{display:none}}
 </style>
 <nav id="nav" aria-label="Main">
-  <a class="logo serif rl" href="#top"><span class="roll" data-roll="J.V."></span></a>
+  <a class="logo disp rl" href="#top"><span class="roll" data-roll="J.V."></span></a>
   <div class="links">
     <a class="rl" href="#about"><span class="roll" data-roll="About"></span></a>
     <a class="rl" href="#work"><span class="roll" data-roll="Work"></span></a>
@@ -93,15 +97,15 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 .rec::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rec);animation:blink 1.2s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .hcap{position:relative;z-index:3;padding:0 var(--side) clamp(36px,6vh,64px)}
-.name{font-size:var(--t-name);margin:0 0 clamp(4px,1vh,14px) -.03em;display:flex;line-height:1;padding-bottom:.06em;overflow:hidden}
+.name{font-size:var(--t-name);margin:0 0 clamp(8px,1.6vh,20px) -.04em;display:flex;line-height:.9;padding:.04em 0 .08em;overflow:hidden}
 .name span{display:inline-block;transform:translateY(110%);animation:up 1.2s var(--ease) forwards;transition:transform .6s var(--spring)}
 .name.done{overflow:visible}
 .name.done span{animation:none;transform:none;transition:transform .7s var(--ease),color .5s var(--ease)}
 .name.done span.on{color:var(--rec);transform:translateY(-3%) skewX(-12deg)}
-.red{color:var(--rec);font-style:italic}
+.red{color:var(--rec);font-style:italic;padding-right:.04em}
 @keyframes up{to{transform:none}}
 .hrow{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;border-top:1px solid #edeae240;padding-top:18px;opacity:0;animation:fade 1s .9s var(--ease) forwards}
-.hline{font-size:var(--t-lead);max-width:22ch;margin:0;line-height:1.1}
+.hline{font-size:var(--t-lead);max-width:22ch;margin:0;line-height:1.05;font-weight:800;letter-spacing:-.04em}
 .hmeta{color:var(--mute);font-size:var(--t-small);text-align:right;margin:0}
 .hmeta b{color:var(--white);font-weight:500;display:block}
 @keyframes fade{to{opacity:1}}
@@ -113,9 +117,9 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
     <div class="read"><span class="rec" id="tc">00:00:00:00</span><span>Placeholder footage</span></div>
   </div>
   <div class="hcap">
-    <h1 class="name serif" id="name" aria-label="Jaqoha"><span aria-hidden="true">J</span><span aria-hidden="true" style="animation-delay:.07s">A</span><span aria-hidden="true" style="animation-delay:.14s">Q</span><span aria-hidden="true" style="animation-delay:.21s">O</span><span aria-hidden="true" style="animation-delay:.28s">H</span><span aria-hidden="true" style="animation-delay:.35s">A</span></h1>
+    <h1 class="name disp grain" id="name" aria-label="Jaqoha"><span aria-hidden="true">J</span><span aria-hidden="true" style="animation-delay:.07s">A</span><span aria-hidden="true" style="animation-delay:.14s">Q</span><span aria-hidden="true" style="animation-delay:.21s">O</span><span aria-hidden="true" style="animation-delay:.28s">H</span><span aria-hidden="true" style="animation-delay:.35s">A</span></h1>
     <div class="hrow">
-      <p class="hline serif">Cuts so tight your thumb <span class="red">forgets to scroll.</span></p>
+      <p class="hline disp">Cuts so tight your thumb <span class="red">forgets to scroll.</span></p>
       <p class="hmeta"><b>Jokūbas Vaitkevičius</b>Video editor and graphic designer<br>Vilnius, Klaipėda or remote</p>
     </div>
   </div>
@@ -123,7 +127,7 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 
 <style>
 .about{padding:var(--section) var(--side);max-width:1400px;margin:0 auto}
-.bio{font-size:var(--t-bio);margin:0;max-width:22ch;line-height:1.1}
+.bio{font-size:var(--t-bio);margin:0;max-width:24ch;line-height:1.08;font-weight:800;letter-spacing:-.045em}
 .bio .w{opacity:.14;transition:opacity .6s var(--ease)}
 .bio .w.on{opacity:1}
 .bio .w.hl.on{color:var(--rec);font-style:italic}
@@ -132,7 +136,7 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 .facts dt{color:var(--mute)}.facts dd{margin:0;font-weight:500;text-align:right}
 </style>
 <section class="about" id="about" aria-label="About">
-  <p class="bio serif" id="bio">I'm Jokūbas. I make videos that stop the scroll: sharp hooks, clean pacing, custom motion and sound that makes every cut land. I've edited for basedcollective, KNOCK, Hanzo and Minea, and a few of my videos with a tiny ad budget sold out an event for our surf school.</p>
+  <p class="bio disp" id="bio">I'm Jokūbas. I make videos that stop the scroll: sharp hooks, clean pacing, custom motion and sound that makes every cut land. I've edited for basedcollective, KNOCK, Hanzo and Minea, and a few of my videos with a tiny ad budget sold out an event for our surf school.</p>
   <dl class="facts">
     <div><dt>Editing since</dt><dd>2020</dd></div>
     <div><dt>Main tool</dt><dd>DaVinci Resolve</dd></div>
@@ -180,7 +184,7 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 </style>
 <section class="work" id="work" aria-labelledby="workTitle">
   <div class="whead">
-    <h2 class="serif" id="workTitle">Wo<span class="red">r</span>k</h2>
+    <h2 class="disp grain-md" id="workTitle">Wo<span class="red">r</span>k</h2>
     <div class="tabs" id="tabs" role="group" aria-label="Filter work"></div>
   </div>
   <p class="note">The first video is live. The rest are placeholders until the real work is picked.</p>
@@ -196,7 +200,7 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:64px 0 28px;color:var(--mute);font-size:13px}
 </style>
 <section class="contact" id="contact" aria-labelledby="cTitle">
-  <h2 class="serif" id="cTitle">Let's make it <span class="red">hit.</span></h2>
+  <h2 class="disp grain-md" id="cTitle">Let's make it <span class="red">hit.</span></h2>
   <div class="crow">
     <p>Open to remote work and freelance projects. Summers I edit from Klaipėda, between surf sessions.</p>
     <div class="socials">
@@ -223,13 +227,18 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 .mtop h3{margin:0;font-size:var(--t-lead)}
 .mtop p{margin:4px 0 0;color:var(--mute)}
 </style>
-<div class="wipe" id="wipe" aria-hidden="true"><h3 class="serif" id="wipeT"></h3></div>
+<div class="wipe" id="wipe" aria-hidden="true"><h3 class="disp grain-md" id="wipeT"></h3></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT">
   <div class="mbox">
-    <div class="mtop"><div><h3 class="serif" id="mT"></h3><p id="mS"></p></div><button class="btn mag" id="mClose"><span class="bi"><span class="roll" data-roll="Close"></span></span></button></div>
+    <div class="mtop"><div><h3 class="disp" id="mT"></h3><p id="mS"></p></div><button class="btn mag" id="mClose"><span class="bi"><span class="roll" data-roll="Close"></span></span></button></div>
     <div class="mvid" id="mV">Video plays here</div>
   </div>
 </div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="grain-lg" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation=".7" result="b"/><feComponentTransfer in="b"><feFuncA type="discrete" tableValues="0 .6 1 1"/></feComponentTransfer></filter>
+  <filter id="grain-md" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation=".5" result="b"/><feComponentTransfer in="b"><feFuncA type="discrete" tableValues="0 .6 1 1"/></feComponentTransfer></filter>
+</svg>
 
 <script>
 {

@@ -22,19 +22,27 @@ No gradients as decoration. The only gradient is the dark fade that keeps text r
 
 ## Typography
 
-- Display: **Instrument Serif** 400, roman and italic. Used for the name, section titles and the bio.
-- Text: **Inter Tight** 400/500. Used for everything else. Numbers in timecode use `tabular-nums`.
-- Accent words are set in red italic Instrument Serif. Use them once per section at most.
+One family: **Inter** (free, Google Fonts), variable weights 400 to 900 plus italic 800/900.
+
+- Display (`.disp`): Inter Black 900, letter-spacing -0.06em, line height 0.92. Squeezed tight like a title card. Used for the name, the logo, section titles and the cut wipe.
+- Lead and bio: Inter 800, letter-spacing -0.04em. Clean, no grain.
+- Text: Inter 400/500 at normal spacing. Numbers in timecode use `tabular-nums`.
+- Accent words (`.red`): red Inter Black italic. Once per section at most.
+
+**Grain** (the Photoshop Dissolve + Gaussian blur look) is a live SVG filter, so text stays real and sharp at any size:
+- `.grain` (`#grain-lg`): the name only. Displacement 7, blur 0.7.
+- `.grain-md` (`#grain-md`): section titles and the cut wipe title. Displacement 4, blur 0.5.
+- Never on text under about 48px: small text stays clean.
 
 | Token | Size / line height | Use |
 |---|---|---|
-| `--t-name` | clamp(96px, 22vw, 380px) / 1 | The name |
-| `--t-title` | clamp(64px, 12vw, 180px) / 1 | Section titles |
-| `--t-bio` | clamp(30px, 4.4vw, 64px) / 1.1 | Bio |
-| `--t-lead` | clamp(24px, 3vw, 40px) / 1.1 | Hero line, modal title |
+| `--t-name` | clamp(96px, 22vw, 380px) / 0.9 | The name |
+| `--t-title` | clamp(64px, 12vw, 180px) / 0.92 | Section titles |
+| `--t-bio` | clamp(30px, 4.4vw, 64px) / 1.08 | Bio |
+| `--t-lead` | clamp(24px, 3vw, 40px) / 1.05 | Hero line, modal title |
 | `--t-body` | 16px / 1.55 | Body |
 | `--t-small` | 14px / 1.45 | Captions, nav |
-| `--t-micro` | 12px / 1.4 | Viewfinder readouts, format tags |
+| `--t-micro` | 12px / 1.4 | Viewfinder readouts |
 
 ## Spacing
 
