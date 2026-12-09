@@ -68,6 +68,12 @@ Page side padding: max(4vw, 16px). Content width: 1400px. Section spacing: clamp
 - **Cut**: a red block wipes up over the screen with the project title, then reveals the player.
 - **Work wall**: tilted 3D floor of work tiles that follows the mouse. Decorative, hidden from screen readers and the keyboard (the grid below holds the same work).
 
+## Hover engine
+
+- Desktop (mouse) with WebGL2: `fluid.js`, a small stable-fluids simulation (velocity, curl, pressure) per element. Ink poured at the cursor is advected by the fluid; a canvas over the element shows the element's fill copy (red name, or white button with its label) wherever the ink is, with a crisp threshold edge. It runs only while hovering and stops about 2.5s after the cursor leaves.
+- Desktop without WebGL2: the lighter CSS-mask liquid in `index.html` (`Liquid`).
+- Phones and touch screens: neither is loaded. `fluid.js` is only requested when the device has a fine pointer and reduced motion is off.
+
 ## Motion
 
 One page-load moment: the name rises letter by letter.

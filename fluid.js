@@ -1,0 +1,164 @@
+/* Fluid hover (WebGL2), desktop only.
+   A small stable-fluids simulation (velocity, curl, pressure) moves "ink" around.
+   Where the ink is, a copy of the element's fill (red letters, or the white button with its label)
+   is drawn on a canvas laid over the element. Loaded only on devices with a mouse (see index.html).
+   Exposes window.JQFluid = {ok, attach(el, opts)}. */
+(() => {
+'use strict';
+const probe = document.createElement('canvas').getContext('webgl2');
+if (!probe || !probe.getExtension('EXT_color_buffer_float')) { window.JQFluid = { ok: false }; return; }
+probe.getExtension('WEBGL_lose_context')?.loseContext();
+
+const VS = `#version 300 es
+in vec2 aPos; out vec2 vUv; out vec2 vL; out vec2 vR; out vec2 vT; out vec2 vB; uniform vec2 uTexel;
+void main(){ vUv=aPos*.5+.5; vL=vUv-vec2(uTexel.x,0.); vR=vUv+vec2(uTexel.x,0.); vT=vUv+vec2(0.,uTexel.y); vB=vUv-vec2(0.,uTexel.y); gl_Position=vec4(aPos,0.,1.); }`;
+const H = `#version 300 es
+precision highp float; precision highp sampler2D;
+in vec2 vUv; in vec2 vL; in vec2 vR; in vec2 vT; in vec2 vB; out vec4 o;`;
+const FS = {
+  splat: H + `uniform sampler2D uT; uniform vec2 uPoint; uniform vec2 uSize; uniform float uR; uniform vec3 uC;
+    void main(){ vec2 p=(vUv-uPoint)*uSize; float g=exp(-dot(p,p)/(uR*uR)); vec4 b=texture(uT,vUv); o=vec4(b.rgb+uC*g,1.); }`,
+  clampInk: H + `uniform sampler2D uT; void main(){ o=vec4(min(texture(uT,vUv).r,1.),0.,0.,1.); }`,
+  advect: H + `uniform sampler2D uV; uniform sampler2D uS; uniform vec2 uSize; uniform float uDt; uniform float uDis;
+    void main(){ vec2 c=vUv-uDt*texture(uV,vUv).xy/uSize; o=uDis*texture(uS,c); o.a=1.; }`,
+  curl: H + `uniform sampler2D uV; void main(){ float L=texture(uV,vL).y,R=texture(uV,vR).y,T=texture(uV,vT).x,B=texture(uV,vB).x; o=vec4(.5*(R-L-T+B),0.,0.,1.); }`,
+  vort: H + `uniform sampler2D uV; uniform sampler2D uC; uniform float uK; uniform float uDt;
+    void main(){ float L=texture(uC,vL).x,R=texture(uC,vR).x,T=texture(uC,vT).x,B=texture(uC,vB).x,C=texture(uC,vUv).x;
+      vec2 f=.5*vec2(abs(T)-abs(B),abs(R)-abs(L)); f/=length(f)+1e-4; f*=uK*C; f.y*=-1.;
+      o=vec4(texture(uV,vUv).xy+f*uDt,0.,1.); }`,
+  div: H + `uniform sampler2D uV; void main(){ float L=texture(uV,vL).x,R=texture(uV,vR).x,T=texture(uV,vT).y,B=texture(uV,vB).y; o=vec4(.5*(R-L+T-B),0.,0.,1.); }`,
+  press: H + `uniform sampler2D uP; uniform sampler2D uD;
+    void main(){ float L=texture(uP,vL).x,R=texture(uP,vR).x,T=texture(uP,vT).x,B=texture(uP,vB).x; o=vec4((L+R+T+B-texture(uD,vUv).x)*.25,0.,0.,1.); }`,
+  grad: H + `uniform sampler2D uP; uniform sampler2D uV;
+    void main(){ float L=texture(uP,vL).x,R=texture(uP,vR).x,T=texture(uP,vT).x,B=texture(uP,vB).x; o=vec4(texture(uV,vUv).xy-vec2(R-L,T-B),0.,1.); }`,
+  scale: H + `uniform sampler2D uT; uniform float uK; void main(){ o=vec4(texture(uT,vUv).rgb*uK,1.); }`,
+  show: H + `uniform sampler2D uInk; uniform sampler2D uFill; uniform float uLo; uniform float uHi;
+    void main(){ float a=smoothstep(uLo,uHi,texture(uInk,vUv).r); o=texture(uFill,vec2(vUv.x,1.-vUv.y))*a; }`,
+};
+
+class Surface {
+  constructor(el, opts) {
+    this.el = el; this.o = opts;
+    const c = this.c = document.createElement('canvas');
+    c.setAttribute('aria-hidden', 'true');
+    c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:inherit';
+    (opts.host || el).append(c);
+    this.on = false; this.px = 0; this.py = 0; this.lx = null; this.ly = null; this.hoverT = 0; this.quiet = 0; this.running = false; this.gl = null;
+  }
+  init() {
+    const r = this.el.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    this.w = r.width; this.h = r.height;
+    const c = this.c; c.width = Math.max(2, Math.round(r.width * dpr)); c.height = Math.max(2, Math.round(r.height * dpr));
+    const gl = this.gl = c.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: false, preserveDrawingBuffer: false });
+    if (!gl) return false;
+    gl.getExtension('EXT_color_buffer_float');
+    const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; };
+    const vs = sh(gl.VERTEX_SHADER, VS);
+    this.P = {};
+    for (const k in FS) {
+      const p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS[k])); gl.bindAttribLocation(p, 0, 'aPos'); gl.linkProgram(p);
+      const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+      for (let i = 0; i < n; i++) { const nm = gl.getActiveUniform(p, i).name; u[nm] = gl.getUniformLocation(p, nm); }
+      this.P[k] = { p, u };
+    }
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const simLong = 128, inkLong = 384, asp = r.width / r.height;
+    const dims = L => asp >= 1 ? [L, Math.max(8, Math.round(L / asp))] : [Math.max(8, Math.round(L * asp)), L];
+    const [sw, sh2] = dims(simLong), [iw, ih] = dims(inkLong);
+    this.sim = { w: sw, h: sh2 }; this.inkR = { w: iw, h: ih };
+    this.vel = this.dbl(sw, sh2); this.ink = this.dbl(iw, ih); this.prs = this.dbl(sw, sh2);
+    this.dvg = this.fbo(sw, sh2); this.crl = this.fbo(sw, sh2);
+    this.fill = gl.createTexture(); this.refreshFill();
+    return true;
+  }
+  fbo(w, h) {
+    const gl = this.gl, t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    return { t, f, w, h };
+  }
+  dbl(w, h) { const a = this.fbo(w, h), b = this.fbo(w, h); return { r: a, w: b, swap() { const x = this.r; this.r = this.w; this.w = x; } }; }
+  refreshFill() {
+    const gl = this.gl, cv = document.createElement('canvas');
+    cv.width = this.c.width; cv.height = this.c.height;
+    const k = cv.width / this.w; const ctx = cv.getContext('2d'); ctx.scale(k, k);
+    this.o.paint(ctx, this.el.getBoundingClientRect(), this.w, this.h);
+    gl.bindTexture(gl.TEXTURE_2D, this.fill);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  }
+  pass(name, target, set) {
+    const gl = this.gl, P = this.P[name]; gl.useProgram(P.p);
+    let unit = 0; const U = P.u;
+    const tex = (n, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(U[n], unit++); };
+    set(U, tex);
+    if (target) { gl.bindFramebuffer(gl.FRAMEBUFFER, target.f); gl.viewport(0, 0, target.w, target.h); gl.uniform2f(U.uTexel, 1 / target.w, 1 / target.h); }
+    else { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.c.width, this.c.height); gl.uniform2f(U.uTexel, 1 / this.c.width, 1 / this.c.height); }
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  splat(x, y, dx, dy, ink, rad) {
+    const u = x / this.w, v = 1 - y / this.h;
+    this.pass('splat', this.vel.w, (U, tex) => { tex('uT', this.vel.r.t); gl2(U, this, u, v, rad, dx, -dy, 0); }); this.vel.swap();
+    if (ink) { this.pass('splat', this.ink.w, (U, tex) => { tex('uT', this.ink.r.t); gl2(U, this, u, v, rad, ink, 0, 0); }); this.ink.swap();
+      this.pass('clampInk', this.ink.w, (U, tex) => tex('uT', this.ink.r.t)); this.ink.swap(); }
+  }
+  move(cx, cy) {
+    const r = this.el.getBoundingClientRect(); if (!r.width) { this.on = false; return; }
+    const o = this.o, x = cx - r.left, y = cy - r.top;
+    const near = o.hit ? o.hit(cx, cy) : (x >= -o.reach && y >= -o.reach && x <= r.width + o.reach && y <= r.height + o.reach);
+    this.inside = o.hit ? near : (x >= 0 && y >= 0 && x <= r.width && y <= r.height);
+    if (near && !this.gl && !this.init()) return;
+    if (near && this.gl && (Math.abs(r.width - this.w) > 1 || Math.abs(r.height - this.h) > 1)) { this.gl.getExtension('WEBGL_lose_context')?.loseContext(); this.gl = null; const c2 = this.c.cloneNode(); this.c.replaceWith(c2); this.c = c2; if (!this.init()) return; }
+    if (near) {
+      if (this.lx !== null) { const dx = x - this.lx, dy = y - this.ly; if (dx || dy) this.queue.push([x, y, dx, dy]); }
+      else this.hoverT = 0;
+      this.lx = x; this.ly = y; this.quiet = 0; this.wake();
+    } else { this.lx = null; }
+    this.on = near; this.px = x; this.py = y;
+  }
+  off() { this.on = false; this.lx = null; }
+  wake() { if (!this.running) { this.running = true; this.last = performance.now(); requestAnimationFrame(t => this.frame(t)); } }
+  frame(now) {
+    const gl = this.gl; if (!gl) { this.running = false; return; }
+    const dt = Math.min(.033, (now - this.last) / 1000); this.last = now;
+    const o = this.o, S = this.sim;
+    for (const [x, y, dx, dy] of this.queue.splice(0)) this.splat(x, y, dx * o.force, dy * o.force, this.inside ? o.trail : o.trail * .5, o.trailR(this.h));
+    if (this.on && this.inside) { this.hoverT = Math.min(1, this.hoverT + dt / o.fillTime); this.splat(this.px, this.py, 0, 0, o.pour * dt, o.fillR(this.w, this.h) * (.35 + .65 * this.hoverT)); }
+    this.pass('curl', this.crl, (U, tex) => tex('uV', this.vel.r.t));
+    this.pass('vort', this.vel.w, (U, tex) => { tex('uV', this.vel.r.t); tex('uC', this.crl.t); gl.uniform1f(U.uK, o.curl); gl.uniform1f(U.uDt, dt); }); this.vel.swap();
+    this.pass('div', this.dvg, (U, tex) => tex('uV', this.vel.r.t));
+    this.pass('scale', this.prs.w, (U, tex) => { tex('uT', this.prs.r.t); gl.uniform1f(U.uK, .8); }); this.prs.swap();
+    for (let i = 0; i < 14; i++) { this.pass('press', this.prs.w, (U, tex) => { tex('uP', this.prs.r.t); tex('uD', this.dvg.t); }); this.prs.swap(); }
+    this.pass('grad', this.vel.w, (U, tex) => { tex('uP', this.prs.r.t); tex('uV', this.vel.r.t); }); this.vel.swap();
+    const simSize = [S.w, S.h];
+    this.pass('advect', this.vel.w, (U, tex) => { tex('uV', this.vel.r.t); tex('uS', this.vel.r.t); gl.uniform2f(U.uSize, this.w, this.h); gl.uniform1f(U.uDt, dt); gl.uniform1f(U.uDis, Math.pow(o.velKeep, dt * 60)); }); this.vel.swap();
+    const keep = this.on && this.inside ? o.inkKeep : o.inkDrain;
+    this.pass('advect', this.ink.w, (U, tex) => { tex('uV', this.vel.r.t); tex('uS', this.ink.r.t); gl.uniform2f(U.uSize, this.w, this.h); gl.uniform1f(U.uDt, dt); gl.uniform1f(U.uDis, Math.pow(keep, dt * 60)); }); this.ink.swap();
+    gl.clearColor(0, 0, 0, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.c.width, this.c.height); gl.clear(gl.COLOR_BUFFER_BIT);
+    this.pass('show', null, (U, tex) => { tex('uInk', this.ink.r.t); tex('uFill', this.fill); gl.uniform1f(U.uLo, o.lo); gl.uniform1f(U.uHi, o.hi); });
+    if (!this.on) this.quiet += dt;
+    if (this.quiet > 2.5) { this.running = false; gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return; }
+    requestAnimationFrame(t => this.frame(t));
+  }
+}
+function gl2(U, s, u, v, rad, a, b, c) { const gl = s.gl; gl.uniform2f(U.uPoint, u, v); gl.uniform2f(U.uSize, s.w, s.h); gl.uniform1f(U.uR, rad); gl.uniform3f(U.uC, a, b, c); }
+
+const surfaces = [];
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') for (const s of surfaces) s.move(e.clientX, e.clientY); }, { passive: true });
+document.addEventListener('pointerout', e => { if (!e.relatedTarget) for (const s of surfaces) s.off(); });
+
+window.JQFluid = {
+  ok: true,
+  attach(el, opts) { const s = new Surface(el, opts); s.queue = []; surfaces.push(s); return s; },
+};
+})();

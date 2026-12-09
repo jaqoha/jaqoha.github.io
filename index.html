@@ -318,16 +318,31 @@ class Liquid{
     if(!L.length&&!this.on)this.idle=true}
 }
 const liquids=[];
-if(fine&&!still){
-  const letters=$$('#name > span:not(.nfill)');
-  /* letter boxes trimmed to the capital height, so empty space above and beside the name does nothing */
-  const onLetters=(cx,cy)=>letters.some(l=>{const b=l.getBoundingClientRect(),t=b.height*.14,u=b.height*.1;return cx>=b.left&&cx<=b.right&&cy>=b.top+t&&cy<=b.bottom-u});
+const letters=$$('#name > span:not(.nfill)');
+/* letter boxes trimmed to the capital height, so empty space above and beside the name does nothing */
+const onLetters=(cx,cy)=>letters.some(l=>{const b=l.getBoundingClientRect(),t=b.height*.14,u=b.height*.1;return cx>=b.left&&cx<=b.right&&cy>=b.top+t&&cy<=b.bottom-u});
+const RED=getComputedStyle(document.documentElement).getPropertyValue('--rec').trim()||'#ff3b30';
+/* desktop: real fluid simulation (fluid.js, WebGL2). Phones never load it. */
+function useFluid(){
+  $('.nfill').remove();
+  const name=$('#name');
+  JQFluid.attach(name,{host:name,hit:onLetters,reach:0,force:9,trail:.55,trailR:h=>h*.2,pour:3,fillR:(w,h)=>h*.85,fillTime:.9,curl:28,velKeep:.985,inkKeep:.998,inkDrain:.955,lo:.28,hi:.5,
+    paint(ctx,r){const fs=parseFloat(getComputedStyle(name).fontSize);ctx.font=`900 ${fs}px Inter`;ctx.fillStyle=RED;const m=ctx.measureText('H'),asc=m.fontBoundingBoxAscent,desc=m.fontBoundingBoxDescent;
+      letters.forEach(l=>{const b=l.getBoundingClientRect();ctx.fillText(l.textContent,b.left-r.left,b.top-r.top+(b.height-(asc+desc))/2+asc)})}});
+  $$('.btn').forEach(btn=>JQFluid.attach(btn,{reach:40,force:6,trail:.6,trailR:h=>h*.55,pour:4,fillR:(w,h)=>Math.max(w,h)*.85,fillTime:.7,curl:20,velKeep:.98,inkKeep:.999,inkDrain:.95,lo:.22,hi:.48,
+    paint(ctx,r,w,h){const cs=getComputedStyle(btn),bi=btn.querySelector('.bi').getBoundingClientRect(),lab=btn.querySelector('[data-roll]').dataset.roll;
+      ctx.fillStyle='#edeae4';ctx.fillRect(0,0,w,h);ctx.font=`${cs.fontWeight} ${parseFloat(cs.fontSize)}px Inter`;ctx.textBaseline='middle';
+      ctx.fillStyle=btn.classList.contains('primary')?RED:'#000';ctx.fillText(lab,bi.left-r.left,bi.top-r.top+bi.height/2)}}));
+}
+/* fallback for computers without WebGL2: the lighter CSS-mask liquid */
+function useCssLiquid(){
   liquids.push(new Liquid($('.nfill'),{hit:onLetters,reach:0,core:88,pcore:80,g:.12,fade:.014,full:r=>r.height*1.35,near:()=>0,blob:r=>r.height*.55}));
   $$('.btn').forEach(b=>{const f=document.createElement('span');f.className='bfill';f.setAttribute('aria-hidden','true');f.innerHTML=b.querySelector('.bi').innerHTML;b.append(f);
     liquids.push(new Liquid(f,{reach:46,core:62,pcore:30,g:.22,fade:.02,full:r=>Math.hypot(r.width,r.height)*1.1,near:r=>r.height*.55,blob:r=>r.height*.75}))});
   addEventListener('pointermove',e=>{if(e.pointerType==='mouse')liquids.forEach(l=>l.move(e.clientX,e.clientY))},{passive:true});
   document.addEventListener('pointerout',e=>{if(!e.relatedTarget)liquids.forEach(l=>l.off())});
 }
+if(fine&&!still){const sc=document.createElement('script');sc.src='fluid.js';sc.onload=()=>window.JQFluid&&JQFluid.ok?useFluid():useCssLiquid();sc.onerror=useCssLiquid;document.head.append(sc)}
 
 /* nav */
 addEventListener('scroll',()=>$('#nav').classList.toggle('solid',scrollY>innerHeight*.7),{passive:true});
