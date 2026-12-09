@@ -255,10 +255,14 @@ const P=[
  ['Surfskate Vilnius','Personal','9:16','Street edit'],
  ['Burger ad','Meta ads','9:16','Food spot for Reels']];
 const ratio=r=>r.replace(':',' / ');
-$('#grid').innerHTML=P.map((p,i)=>`<button class="card" data-i="${i}" data-cat="${p[1]}"><div class="frame"><span class="fmt">${p[2]}</span><div class="media" style="aspect-ratio:${ratio(p[2])}${p[4]?`;background-image:url(https://i.ytimg.com/vi/${p[4]}/maxresdefault.jpg)`:''}"></div></div><div class="cap"><b>${p[0]}</b><span>${p[1]}</span></div></button>`).join('');
+$('#grid').innerHTML=P.map((p,i)=>`<button class="card" data-i="${i}" data-cat="${p[1]}"><div class="frame"><span class="fmt">${p[2]}</span><div class="media" style="aspect-ratio:${ratio(p[2])}" ${p[4]?`data-yt="${p[4]}"`:''}></div></div><div class="cap"><b>${p[0]}</b><span>${p[1]}</span></div></button>`).join('');
 $('#tabs').innerHTML=CATS.map(c=>`<button class="btn quiet mag" data-c="${c}" aria-pressed="${c==='All'}"><span class="bi"><span class="roll" data-roll="${c}"></span></span></button>`).join('');
 $('#plane').innerHTML=Array.from({length:24},(_,i)=>`<button class="tile" tabindex="-1" data-i="${i%P.length}" data-t="${P[i%P.length][0]}"${P[i%P.length][4]?` style="background:#000 url(https://i.ytimg.com/vi/${P[i%P.length][4]}/hqdefault.jpg) center/cover"`:''}></button>`).join('');
 $$('[data-roll]').forEach(roll);
+
+/* YouTube thumbnails: use the biggest size that exists (missing sizes come back as a 120px grey image) */
+const thumb=(id,cb)=>{const sizes=['maxresdefault','sddefault','hqdefault'];const tryOne=i=>{const im=new Image();im.onload=()=>im.naturalWidth>120||i===sizes.length-1?cb(im.src,sizes[i]):tryOne(i+1);im.onerror=()=>i<sizes.length-1&&tryOne(i+1);im.src=`https://i.ytimg.com/vi/${id}/${sizes[i]}.jpg`};tryOne(0)};
+$$('.media[data-yt]').forEach(m=>thumb(m.dataset.yt,(src,size)=>{m.style.backgroundImage=`url(${src})`;if(size!=='maxresdefault')m.style.backgroundSize='100% auto'}));
 
 /* filters */
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;
