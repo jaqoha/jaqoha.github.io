@@ -170,9 +170,8 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 .card.hide{display:none}
 .card.pop{animation:pop .6s var(--ease) both}
 @keyframes pop{from{opacity:0;transform:translateY(20px)}}
-.frame{position:relative;border-radius:var(--r-media);overflow:hidden;outline:1px solid #ffffff14;outline-offset:-1px;transition:transform .7s var(--ease),box-shadow .7s var(--ease)}
-.card:hover .frame{transform:translateY(-6px);box-shadow:var(--lift)}
-.card:active .frame{transform:translateY(-2px) scale(.985);transition-duration:.15s}
+.frame{position:relative;border-radius:var(--r-media);overflow:hidden;outline:1px solid #ffffff14;outline-offset:-1px;will-change:transform;transition:box-shadow .7s var(--ease)}
+.card:hover .frame{box-shadow:var(--lift)}
 .media{background:var(--raised) center/cover no-repeat;transform:scale(1.02);transition:transform .9s var(--ease),background .7s}
 .card:hover .media{transform:scale(1.05);background-color:#1d1d1d}
 .cap{display:flex;justify-content:space-between;gap:12px;padding:12px 2px 0;font-size:var(--t-small)}
@@ -308,9 +307,10 @@ let wx=0,wy=0,tx=0,ty=0,drift=0;
 const wall=$('#wall');
 wall.addEventListener('pointermove',e=>{const r=wall.getBoundingClientRect();tx=(e.clientX-r.left)/r.width-.5;ty=(e.clientY-r.top)/r.height-.5});
 wall.addEventListener('pointerleave',()=>{tx=0;ty=0});
-const cards=$$('.card').map(k=>({k,f:k.querySelector('.frame'),x:0,y:0,tx:0,ty:0}));
-cards.forEach(c=>{c.k.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=c.k.getBoundingClientRect();c.tx=(e.clientX-r.left)/r.width-.5;c.ty=(e.clientY-r.top)/r.height-.5});
-  c.k.addEventListener('pointerleave',()=>{c.tx=0;c.ty=0})});
+const cards=$$('.card').map(k=>({k,f:k.querySelector('.frame'),x:0,tx:0,l:0,tl:0,s:1,ts:1}));
+cards.forEach(c=>{c.k.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=c.k.getBoundingClientRect();c.tx=(e.clientX-r.left)/r.width-.5;c.tl=-6});
+  c.k.addEventListener('pointerleave',()=>{c.tx=0;c.tl=0;c.ts=1});
+  c.k.addEventListener('pointerdown',()=>{c.ts=.985});c.k.addEventListener('pointerup',()=>{c.ts=1})});
 const setOrigin=(b,e)=>{const r=b.getBoundingClientRect();b.style.setProperty('--mx',e.clientX-r.left+'px');b.style.setProperty('--my',e.clientY-r.top+'px')};
 const mags=$$('.mag').map(b=>({b,x:0,y:0,tx:0,ty:0}));
 mags.forEach(m=>{m.b.addEventListener('pointerenter',e=>setOrigin(m.b,e));
@@ -328,7 +328,8 @@ function frame(){
   if(cv.getBoundingClientRect().bottom>0)draw();
   drift+=.0025;wx=lerp(wx,tx,.06);wy=lerp(wy,ty,.06);
   $('#plane').style.transform=`rotateX(${52-wy*8}deg) rotateZ(${-14+wx*6}deg) translate3d(${-wx*220+Math.sin(drift)*260}px,${-wy*160}px,0)`;
-    mags.forEach(m=>{m.x=lerp(m.x,m.tx,.15);m.y=lerp(m.y,m.ty,.15);m.b.style.transform=`translate(${m.x}px,${m.y}px)`});
+    cards.forEach(c=>{c.x=lerp(c.x,c.tx,.1);c.l=lerp(c.l,c.tl,.12);c.s=lerp(c.s,c.ts,.25);c.f.style.transform=`translateY(${c.l}px) rotateY(${c.x*14}deg) scale(${c.s})`});
+  mags.forEach(m=>{m.x=lerp(m.x,m.tx,.15);m.y=lerp(m.y,m.ty,.15);m.b.style.transform=`translate(${m.x}px,${m.y}px)`});
   cur.style.transform=`translate(${mx}px,${my}px)`;rx=lerp(rx,mx,.16);ry=lerp(ry,my,.16);ring.style.transform=`translate(${rx}px,${ry}px)`;
   requestAnimationFrame(frame)}
 if(still){$('#plane').style.transform='rotateX(52deg) rotateZ(-14deg)';tick()}else frame();
