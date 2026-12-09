@@ -3,17 +3,356 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jaqoha - test</title>
+<title>Jokūbas Vaitkevičius · Video Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b2a3a;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:24px}
-h1{font-size:clamp(36px,8vw,80px);margin:0 0 12px}
-p{font-size:18px;opacity:.85;margin:0}
+/* VOICE: confident, cinematic, a bit cheeky. Few words, big type.
+   IDEA: a film title sequence: black screen, footage, the name lands, then the reel.
+   PICTURE: full-bleed black-and-white surf footage behind the name (placeholder canvas for now).
+   COLOUR and TYPE: near-black, bone white, one hot red accent. Instrument Serif + Inter Tight.
+   LAYOUT: hero, ticker, bio reveal, 3D work wall, filterable work grid, giant contact marquee. */
+:root{color-scheme:dark;--bg:#0a0a0a;--ink:#efeae2;--mute:#8d877f;--line:#24221f;--red:#ff3b1f;--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1);--serif:'Instrument Serif',Georgia,serif;--sans:'Inter Tight',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.disp{font-family:var(--serif);font-weight:400;letter-spacing:0;line-height:1}
+.it{font-style:italic}
+/* fluid buttons: fill grows from where the cursor enters, letters roll one by one */
+.btn{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid #ffffff30;background:transparent;color:var(--ink);font:500 14px var(--sans);text-decoration:none;cursor:pointer;transition:color .45s var(--ease),border-color .45s}
+.btn::after{content:"";position:absolute;z-index:-1;left:var(--mx,50%);top:var(--my,50%);width:250%;aspect-ratio:1;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%) scale(0);transition:transform .65s var(--ease)}
+.btn:hover{color:#0a0a0a;border-color:var(--ink)}
+.btn:hover::after{transform:translate(-50%,-50%) scale(1)}
+.btn.solid{background:var(--red);border-color:var(--red);color:#0a0a0a}
+.btn.solid::after{background:var(--ink)}
+.btn[aria-pressed=true]{background:var(--ink);color:#0a0a0a;border-color:var(--ink)}
+.btn .bi{display:inline-block;transition:transform .5s var(--spring)}
+.btn:active .bi{transform:scale(.9)}
+.roll{display:inline-flex;overflow:hidden;line-height:1.3;height:1.3em;white-space:pre}
+.roll .ch{display:inline-block;text-shadow:0 1.3em 0 currentColor;transition:transform .55s var(--ease);transition-delay:calc(var(--i)*14ms)}
+:is(.btn,.rl):hover .roll .ch{transform:translateY(-1.3em)}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<main>
-<h1>Jokūbas Vaitkevičius</h1>
-<p>Test website - it works!</p>
-</main>
+
+<style>
+.cur,.ring{position:fixed;left:0;top:0;pointer-events:none;z-index:90;border-radius:50%;display:none;will-change:transform}
+.cur{width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--red)}
+.ring{width:90px;height:90px;margin:-45px 0 0 -45px;display:none;place-items:center}
+.ring i{position:absolute;inset:0;border-radius:50%;border:1px solid #efeae280;transform:scale(.42);transition:transform .55s var(--ease),background .4s,border-color .4s}
+.ring b{position:relative;font:600 12px var(--sans);color:#0a0a0a;opacity:0;transform:scale(.5);transition:all .45s var(--spring)}
+.ring.big i{transform:scale(1);background:var(--ink);border-color:var(--ink)}
+.ring.big b{opacity:1;transform:none}
+.ring.hide i{transform:scale(0)}
+@media (hover:hover) and (pointer:fine){body.cc,body.cc a,body.cc button{cursor:none}body.cc .cur{display:block}body.cc .ring{display:grid}}
+</style>
+<div class="cur" id="cur"></div><div class="ring" id="ring"><i></i><b id="ringTxt">Watch</b></div>
+
+<style>
+nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(4vw,16px);transition:background .5s,backdrop-filter .5s}
+nav.solid{background:#0a0a0acc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.logo{font-size:28px;text-decoration:none}
+.links{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.links a.rl{padding:10px 14px;text-decoration:none;font-size:14px;color:var(--mute);transition:color .4s}
+.links a.rl:hover{color:var(--ink)}
+@media(max-width:700px){.links a.rl{display:none}}
+</style>
+<nav id="nav">
+  <a class="logo disp rl" href="#top"><span class="roll" data-roll="J.V"></span></a>
+  <div class="links">
+    <a class="rl" href="#about"><span class="roll" data-roll="About"></span></a>
+    <a class="rl" href="#work"><span class="roll" data-roll="Work"></span></a>
+    <a class="rl" href="#contact"><span class="roll" data-roll="Contact"></span></a>
+    <a class="btn solid mag" href="#contact"><span class="bi"><span class="roll" data-roll="Let's talk"></span></span></a>
+  </div>
+</nav>
+
+<style>
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;display:grid;align-items:end}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0a0a0a99 0%,transparent 30%,transparent 48%,#0a0a0af2 100%)}
+.hcap{position:relative;z-index:2;padding:0 max(4vw,16px) clamp(28px,5vh,56px)}
+.name{font-size:clamp(96px,22vw,380px);margin:0 0 clamp(4px,1vh,14px) -.03em;display:flex;line-height:1;padding-bottom:.06em;overflow:hidden}
+.name span{display:inline-block;transform:translateY(110%);animation:up 1.2s var(--ease) forwards;transition:color .5s var(--ease),transform .6s var(--spring)}
+.name.done span{animation:none;transform:none}
+.name.done span.on{color:var(--red);font-style:italic;transform:translateY(-4%)}
+@keyframes up{to{transform:none}}
+.hrow{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;border-top:1px solid #efeae233;padding-top:18px;opacity:0;animation:fade 1s .9s var(--ease) forwards}
+.hline{font-size:clamp(26px,3.2vw,46px);max-width:22ch;margin:0;line-height:1.05}
+.hline .it{color:var(--red)}
+.hmeta{color:var(--mute);font-size:14px;text-align:right}
+.hmeta b{color:var(--ink);font-weight:500;display:block}
+.ph{position:absolute;z-index:2;top:84px;right:max(4vw,16px);font-size:12px;color:#efeae2aa;border:1px dashed #efeae255;padding:6px 10px;border-radius:6px;max-width:60vw}
+@keyframes fade{to{opacity:1}}
+@media(max-width:600px){.hmeta{text-align:left}}
+</style>
+<header class="hero" id="top">
+  <canvas id="sea" aria-hidden="true"></canvas>
+  <div class="ph">Placeholder: your black-and-white surf edit plays here</div>
+  <div class="hcap">
+    <h1 class="name disp" id="name" aria-label="Jaqoha"><span>J</span><span style="animation-delay:.07s">A</span><span style="animation-delay:.14s">Q</span><span style="animation-delay:.21s">O</span><span style="animation-delay:.28s">H</span><span style="animation-delay:.35s">A</span></h1>
+    <div class="hrow">
+      <p class="hline disp">Cuts so tight your thumb <span class="it">forgets to scroll.</span></p>
+      <div class="hmeta"><b>Jokūbas Vaitkevičius</b>Video editor &amp; graphic designer<br>Vilnius / Klaipėda / remote</div>
+    </div>
+  </div>
+</header>
+
+<style>
+.tick{border-block:1px solid var(--line);overflow:hidden;white-space:nowrap;padding:14px 0;font-size:13px;color:var(--mute)}
+.tick div{display:inline-block;animation:mq 40s linear infinite}
+.tick i{color:var(--red);font-style:normal;margin:0 18px}
+@keyframes mq{to{transform:translateX(-50%)}}
+</style>
+<div class="tick" aria-hidden="true"><div id="tick"></div></div>
+
+<style>
+.about{padding:clamp(80px,14vh,160px) max(4vw,16px);max-width:1400px;margin:0 auto}
+.kick{color:var(--mute);font-size:14px;margin:0 0 24px}
+.bio{font-size:clamp(30px,4.6vw,68px);margin:0;max-width:22ch;line-height:1.08}
+.bio .w{opacity:.13;transition:opacity .6s var(--ease),color .6s}
+.bio .w.on{opacity:1}
+.bio .w.hl.on{color:var(--red);font-style:italic}
+.facts{margin-top:clamp(48px,8vh,96px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));column-gap:40px}
+.facts div{display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);font-size:15px;opacity:0;transform:translateY(24px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.facts div.in{opacity:1;transform:none}
+.facts span{color:var(--mute)}.facts b{font-weight:500;text-align:right}
+</style>
+<section class="about" id="about">
+  <p class="kick">About</p>
+  <p class="bio disp" id="bio">I'm Jokūbas. I make videos that stop the scroll: sharp hooks, clean pacing, custom motion and sound that makes every cut land. I've edited for basedcollective, KNOCK, Hanzo and Minea, and a few of my videos with a tiny ad budget sold out an event for our surf school.</p>
+  <div class="facts" id="facts">
+    <div><span>Editing since</span><b>2020</b></div>
+    <div><span>Main weapon</span><b>DaVinci Resolve</b></div>
+    <div><span>Also fluent in</span><b>Premiere, After Effects, Photoshop</b></div>
+    <div><span>Formats</span><b>YouTube, Reels, TikTok, Meta ads</b></div>
+    <div><span>Waves caught</span><b>Lost count</b></div>
+    <div><span>Render crashes survived</span><b>1,000+</b></div>
+  </div>
+</section>
+
+<style>
+.wall{position:relative;height:min(100vh,900px);min-height:520px;overflow:hidden;perspective:1400px;border-block:1px solid var(--line);background:radial-gradient(60% 50% at 50% 55%,#1a1716,#0a0a0a 70%)}
+.wall::before,.wall::after{content:"";position:absolute;inset:0 0 auto;height:30%;z-index:3;pointer-events:none;background:linear-gradient(#0a0a0a,transparent)}
+.wall::after{inset:auto 0 0;background:linear-gradient(transparent,#0a0a0a)}
+.plane{position:absolute;left:50%;top:50%;width:2400px;margin-left:-1200px;margin-top:-650px;display:grid;grid-template-columns:repeat(6,1fr);gap:46px;transform-style:preserve-3d;will-change:transform}
+.tile{position:relative;aspect-ratio:4/3;border:0;padding:0;border-radius:10px;cursor:pointer;background:linear-gradient(140deg,hsl(var(--h) 35% 22%),hsl(var(--h) 40% 9%));box-shadow:0 30px 50px -20px #000;transform-style:preserve-3d;transition:transform .7s var(--ease),filter .7s,box-shadow .7s;filter:grayscale(.7) brightness(.75)}
+.tile:nth-child(3n){aspect-ratio:3/4}.tile:nth-child(4n+1){aspect-ratio:16/10}
+.tile::after{content:attr(data-t);position:absolute;left:12px;bottom:10px;font:500 13px var(--sans);color:#efeae2cc}
+.tile:hover{transform:translateZ(70px);filter:none;box-shadow:0 60px 80px -30px #ff3b1f55}
+.wlabel{position:absolute;z-index:4;left:max(4vw,16px);bottom:28px;color:var(--mute);font-size:13px}
+@media(max-width:700px){.plane{width:1500px;margin-left:-750px;margin-top:-420px;gap:26px}}
+</style>
+<section class="wall" id="wall" aria-label="Wall of work">
+  <div class="plane" id="plane"></div>
+  <p class="wlabel" id="wlabel">Move your mouse. Click any piece.</p>
+</section>
+
+<style>
+.work{padding:clamp(80px,12vh,140px) max(4vw,16px);max-width:1400px;margin:0 auto}
+.whead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.whead h2{font-size:clamp(72px,13vw,200px);margin:0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs .btn{font-size:13px;min-height:40px;padding:0 16px}
+.grid{columns:3 320px;column-gap:18px}
+.card{break-inside:avoid;margin:0 0 22px;display:block;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer;perspective:1000px;animation:pop .6s var(--ease) both}
+.card.hide{display:none}
+@keyframes pop{from{opacity:0;transform:translateY(24px)}}
+.frame{position:relative;border-radius:14px;overflow:hidden;transform-style:preserve-3d;will-change:transform;box-shadow:0 0 0 1px #ffffff12;transition:box-shadow .6s}
+.card:hover .frame{box-shadow:0 40px 70px -25px #ff3b1f50,0 0 0 1px #ffffff26}
+.media{position:relative;background:linear-gradient(135deg,hsl(var(--h) 32% 18%),hsl(var(--h) 45% 8%) 60%,#0a0a0a);filter:grayscale(.7);transform:scale(1.02);transition:filter .7s var(--ease),transform .9s var(--ease)}
+.card:hover .media{filter:none;transform:scale(1.08)}
+.fmt{position:absolute;left:12px;top:12px;font-size:11px;padding:4px 8px;border-radius:99px;background:#0a0a0a99;color:var(--mute);z-index:1}
+.cap{display:flex;justify-content:space-between;gap:12px;padding:12px 2px 0;font-size:14px}
+.cap b{font-weight:500}.cap span{color:var(--mute);text-align:right}
+.note{color:var(--mute);font-size:13px;margin:-8px 0 24px}
+@media(max-width:560px){.grid{columns:1}}
+</style>
+<section class="work" id="work">
+  <div class="whead">
+    <h2 class="disp">Wo<span class="it">r</span>k</h2>
+    <div class="tabs" id="tabs" role="group" aria-label="Filter work"></div>
+  </div>
+  <p class="note">Placeholder projects: real videos and posters go in once you pick them.</p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<style>
+.contact{position:relative;overflow:hidden;padding:clamp(80px,14vh,160px) 0 40px;border-top:1px solid var(--line);background:radial-gradient(80% 60% at 50% 120%,#ff3b1f55,transparent 70%)}
+.big{white-space:nowrap;font-size:clamp(80px,15vw,240px)}
+.big div{display:inline-block;animation:mq 30s linear infinite}
+.big i{color:var(--red)}
+.crow{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;padding:48px max(4vw,16px) 0}
+.crow p{margin:0;max-width:36ch;color:var(--mute)}
+.socials{display:flex;gap:8px;flex-wrap:wrap}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:48px max(4vw,16px) 28px;color:var(--mute);font-size:13px}
+</style>
+<section class="contact" id="contact">
+  <div class="big disp" aria-hidden="true"><div>Let's make it <i class="it">hit</i> ✦ Let's make it <i class="it">hit</i> ✦ Let's make it <i class="it">hit</i> ✦ Let's make it <i class="it">hit</i> ✦&nbsp;</div></div>
+  <div class="crow">
+    <p>Open to remote work and freelance projects. Summers I edit from the beach in Klaipėda, so the Wi-Fi is strong and the mood is better.</p>
+    <div class="socials">
+      <a class="btn solid mag" href="#contact"><span class="bi"><span class="roll" data-roll="Email (coming)"></span></span></a>
+      <a class="btn mag" href="https://www.instagram.com/jaqoha/"><span class="bi"><span class="roll" data-roll="Instagram"></span></span></a>
+      <a class="btn mag" href="https://www.youtube.com/@jaqoha"><span class="bi"><span class="roll" data-roll="YouTube"></span></span></a>
+      <a class="btn mag" href="#contact"><span class="bi"><span class="roll" data-roll="LinkedIn"></span></span></a>
+    </div>
+  </div>
+  <footer><span>© 2026 Jokūbas Vaitkevičius</span><span>Cut in DaVinci. Built on GitHub Pages.</span></footer>
+</section>
+
+<style>
+.wipe{position:fixed;inset:0;z-index:80;background:var(--red);color:#0a0a0a;display:grid;place-items:center;transform:translateY(100%);pointer-events:none;border-radius:40% 40% 0 0/12% 12% 0 0}
+.wipe.in{transform:none;border-radius:0;transition:transform .75s var(--ease),border-radius .75s var(--ease)}
+.wipe.out{transform:translateY(-100%);border-radius:0 0 40% 40%/0 0 12% 12%;transition:transform .75s var(--ease),border-radius .75s var(--ease)}
+.wipe h3{margin:0;font-size:clamp(56px,11vw,170px);text-align:center;padding:0 16px;opacity:0;transform:translateY(40px);transition:all .6s .2s var(--ease)}
+.wipe.in h3{opacity:1;transform:none}
+.modal{position:fixed;inset:0;z-index:70;background:#0a0a0af5;display:none;place-items:center;padding:72px max(4vw,16px) 24px}
+.modal.on{display:grid;animation:fade .4s var(--ease)}
+.mbox{width:min(1100px,100%);display:grid;gap:16px}
+.mvid{border-radius:14px;background:linear-gradient(135deg,hsl(var(--h) 30% 18%),#0a0a0a);display:grid;place-items:center;color:var(--mute);font-size:14px;max-height:70vh;margin:0 auto;width:100%}
+.mtop{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.mtop h4{margin:0;font-size:clamp(32px,4.5vw,56px)}
+.mtop p{margin:4px 0 0;color:var(--mute)}
+</style>
+<div class="wipe" id="wipe"><h3 class="disp" id="wipeT"></h3></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT">
+  <div class="mbox">
+    <div class="mtop"><div><h4 class="disp" id="mT"></h4><p id="mS"></p></div><button class="btn mag" id="mClose"><span class="bi"><span class="roll" data-roll="Close"></span></span></button></div>
+    <div class="mvid" id="mV">Video plays here</div>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const lerp=(a,b,t)=>a+(b-a)*t;
+
+/* rolling letters */
+$$('[data-roll]').forEach(el=>{const t=el.dataset.roll;el.setAttribute('aria-label',t);
+  el.innerHTML=[...t].map((c,i)=>`<span class="ch" aria-hidden="true" style="--i:${i}">${c===' '?'&nbsp;':c}</span>`).join('')});
+
+/* ticker */
+const T=['Sold out an event with a few videos','ISA Level 2 surf coach','Competes at world championships','YouTube, Reels, TikTok, Meta ads','basedcollective · KNOCK · Hanzo · Minea','Co-owner of Surf Inn Klaipėda'];
+const tk=T.map(t=>t+'<i>✦</i>').join('');$('#tick').innerHTML=tk+tk;
+
+/* hero placeholder: black and white sea */
+const cv=$('#sea'),cx=cv.getContext('2d');
+let W=0,H=0,t=0;
+const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};
+const seaRO=new ResizeObserver(()=>{size();draw()});seaRO.observe(cv);
+function draw(){
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2b2b2b');g.addColorStop(.45,'#9a9a9a');g.addColorStop(.5,'#cfcfcf');g.addColorStop(1,'#141414');
+  cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  const hz=H*.48;
+  for(let i=0;i<38;i++){const p=i/38,y=hz+Math.pow(p,1.6)*H*.6,amp=2+p*22,len=120+p*380;
+    cx.beginPath();for(let x=-20;x<=W+20;x+=10){const yy=y+Math.sin(x/len*6.28+t*(.6+p)+i)*amp;x<0?cx.moveTo(x,yy):cx.lineTo(x,yy)}
+    cx.strokeStyle=`rgba(255,255,255,${.06+p*.18})`;cx.lineWidth=.6+p*2.4;cx.stroke()}
+  const sx=W*.62+Math.sin(t*.4)*W*.05,sy=hz+H*.16+Math.sin(t*1.3)*8;
+  cx.fillStyle='#0b0b0b';cx.beginPath();cx.ellipse(sx,sy,46,5,-.08,0,6.28);cx.fill();
+  cx.beginPath();cx.ellipse(sx-4,sy-22,5,18,.25,0,6.28);cx.fill();cx.beginPath();cx.arc(sx-9,sy-44,6,0,6.28);cx.fill();
+  cx.lineWidth=3;cx.strokeStyle='#0b0b0b';cx.beginPath();cx.moveTo(sx-6,sy-30);cx.lineTo(sx+22,sy-34);cx.moveTo(sx-6,sy-30);cx.lineTo(sx-30,sy-20);cx.stroke();
+  for(let i=0;i<W*H/900;i++){cx.fillStyle=Math.random()<.5?'rgba(0,0,0,.18)':'rgba(255,255,255,.1)';cx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2)}
+}
+
+/* name letters light up as the cursor passes */
+const letters=$$('#name span');
+setTimeout(()=>$('#name').classList.add('done'),1700);
+letters.forEach(l=>l.addEventListener('pointerenter',()=>{if(still)return;l.classList.add('on');clearTimeout(l._t);l._t=setTimeout(()=>l.classList.remove('on'),900)}));
+
+/* nav */
+addEventListener('scroll',()=>$('#nav').classList.toggle('solid',scrollY>innerHeight*.7),{passive:true});
+
+/* bio word reveal */
+const bio=$('#bio'),HL=['scroll:','sold','out'];
+bio.innerHTML=bio.textContent.split(' ').map(w=>`<span class="w${HL.includes(w)?' hl':''}">${w}</span>`).join(' ');
+const words=$$('#bio .w');
+const reveal=()=>{const r=bio.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight*.85-r.top)/(r.height+innerHeight*.35)));const n=still?words.length:Math.round(p*words.length);words.forEach((w,i)=>w.classList.toggle('on',i<n))};
+addEventListener('scroll',reveal,{passive:true});reveal();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.3});
+$$('#facts div').forEach((d,i)=>{d.style.transitionDelay=i*80+'ms';io.observe(d)});
+
+/* projects (placeholders) */
+const CATS=['All','Meta ads','Freelance','Personal','Graphic design'];
+const P=[
+ ['Hanzo TV ad','Freelance','16:9',20,'TV commercial edit'],
+ ['Surf Social recap','Personal','9:16',200,'Event recap, Surf Inn'],
+ ['KNOCK drop','Meta ads','9:16',0,'Paid social for a clothing brand'],
+ ['Surf Social poster','Graphic design','4:5',350,'Event poster'],
+ ['basedcollective','Freelance','9:16',270,'Short-form content'],
+ ['Portugal surf edit','Personal','16:9',190,'Travel and surf film'],
+ ['Surf Inn ad','Meta ads','4:5',30,'Sold-out event campaign'],
+ ['Surf school poster','Graphic design','4:5',210,'Season poster'],
+ ['Surfskate Vilnius','Personal','9:16',40,'Street edit'],
+ ['Burger ad','Meta ads','9:16',15,'Food spot for Reels']];
+const ratio=r=>r.replace(':',' / ');
+$('#grid').innerHTML=P.map((p,i)=>`<button class="card" data-i="${i}" data-cat="${p[1]}"><div class="frame"><span class="fmt">${p[2]}</span><div class="media" style="--h:${p[3]};aspect-ratio:${ratio(p[2])}"></div></div><div class="cap"><b>${p[0]}</b><span>${p[1]}</span></div></button>`).join('');
+const tabs=$('#tabs');
+tabs.innerHTML=CATS.map(c=>`<button class="btn mag" data-c="${c}" aria-pressed="${c==='All'}"><span class="bi"><span class="roll" data-roll="${c}"></span></span></button>`).join('');
+tabs.querySelectorAll('[data-roll]').forEach(el=>{const t=el.dataset.roll;el.innerHTML=[...t].map((c,i)=>`<span class="ch" style="--i:${i}">${c===' '?'&nbsp;':c}</span>`).join('')});
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;
+  tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $$('.card').forEach(k=>{const show=c==='All'||k.dataset.cat===c;k.classList.toggle('hide',!show);if(show){k.style.animation='none';k.offsetWidth;k.style.animation=''}})});
+
+/* 3D wall of work */
+const plane=$('#plane');if(!fine)$('#wlabel').textContent='Tap any piece.';
+plane.innerHTML=Array.from({length:24},(_,i)=>{const p=P[i%P.length];return `<button class="tile" data-i="${i%P.length}" data-t="${p[0]}" style="--h:${(p[3]+i*23)%360}" aria-label="${p[0]}"></button>`}).join('');
+let wx=0,wy=0,tx=0,ty=0,drift=0;
+$('#wall').addEventListener('pointermove',e=>{const r=e.currentTarget.getBoundingClientRect();tx=(e.clientX-r.left)/r.width-.5;ty=(e.clientY-r.top)/r.height-.5});
+$('#wall').addEventListener('pointerleave',()=>{tx=0;ty=0});
+plane.addEventListener('click',e=>{const k=e.target.closest('.tile');if(k)open(+k.dataset.i)});
+
+/* inertia tilt for cards */
+const cards=$$('.card').map(k=>({k,f:k.querySelector('.frame'),x:0,y:0,tx:0,ty:0}));
+cards.forEach(c=>{
+  c.k.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=c.k.getBoundingClientRect();c.tx=(e.clientX-r.left)/r.width-.5;c.ty=(e.clientY-r.top)/r.height-.5});
+  c.k.addEventListener('pointerleave',()=>{c.tx=0;c.ty=0})});
+
+/* magnetic buttons + fill origin */
+const mags=$$('.mag').map(b=>({b,x:0,y:0,tx:0,ty:0}));
+mags.forEach(m=>{
+  m.b.addEventListener('pointerenter',e=>{const r=m.b.getBoundingClientRect();m.b.style.setProperty('--mx',e.clientX-r.left+'px');m.b.style.setProperty('--my',e.clientY-r.top+'px')});
+  m.b.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=m.b.getBoundingClientRect();m.tx=(e.clientX-r.left-r.width/2)*.3;m.ty=(e.clientY-r.top-r.height/2)*.4});
+  m.b.addEventListener('pointerleave',e=>{const r=m.b.getBoundingClientRect();m.b.style.setProperty('--mx',e.clientX-r.left+'px');m.b.style.setProperty('--my',e.clientY-r.top+'px');m.tx=0;m.ty=0})});
+
+/* custom cursor */
+const c=$('#cur'),ring=$('#ring');let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
+if(fine&&!still){document.body.classList.add('cc');
+  addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;const tg=e.target.closest?e.target:null;
+    const onWork=tg&&tg.closest('.card,.tile');ring.classList.toggle('big',!!onWork);ring.classList.toggle('hide',!onWork&&!!(tg&&tg.closest('.btn,a')))})}
+
+/* one animation loop for everything that eases */
+function frame(){
+  t+=.016;if(!document.hidden&&cv.getBoundingClientRect().bottom>0)draw();
+  drift+=.0025;wx=lerp(wx,tx,.06);wy=lerp(wy,ty,.06);
+  plane.style.transform=`rotateX(${52-wy*8}deg) rotateZ(${-14+wx*6}deg) translate3d(${-wx*220+Math.sin(drift)*260}px,${-wy*160}px,0)`;
+  cards.forEach(c=>{c.x=lerp(c.x,c.tx,.1);c.y=lerp(c.y,c.ty,.1);c.f.style.transform=`rotateY(${c.x*12}deg) rotateX(${-c.y*12}deg)`});
+  mags.forEach(m=>{m.x=lerp(m.x,m.tx,.15);m.y=lerp(m.y,m.ty,.15);m.b.style.transform=`translate(${m.x}px,${m.y}px)`});
+  c.style.transform=`translate(${mx}px,${my}px)`;rx=lerp(rx,mx,.16);ry=lerp(ry,my,.16);ring.style.transform=`translate(${rx}px,${ry}px)`;
+  requestAnimationFrame(frame)}
+if(still){plane.style.transform='rotateX(52deg) rotateZ(-14deg)'}else frame();
+
+/* block wipe and modal */
+const wipe=$('#wipe'),modal=$('#modal');let last=null;
+function open(i){const p=P[i];last=document.activeElement;$('#wipeT').textContent=p[0];
+  $('#mT').textContent=p[0];$('#mS').textContent=p[1]+' · '+p[4];
+  const v=$('#mV');v.style.setProperty('--h',p[3]);v.style.aspectRatio=ratio(p[2]);v.style.width=p[2]==='16:9'?'100%':'auto';v.style.height=p[2]==='16:9'?'auto':'70vh';
+  if(still){modal.classList.add('on');$('#mClose').focus();return}
+  wipe.className='wipe in';
+  setTimeout(()=>{modal.classList.add('on');wipe.className='wipe out';$('#mClose').focus()},950);
+  setTimeout(()=>{wipe.className='wipe'},1750)}
+const close=()=>{modal.classList.remove('on');last&&last.focus()};
+$('#grid').addEventListener('click',e=>{const k=e.target.closest('.card');if(k)open(+k.dataset.i)});
+$('#mClose').addEventListener('click',close);
+modal.addEventListener('click',e=>{if(e.target===modal)close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('on'))close()});
+}
+</script>
 </body>
 </html>
