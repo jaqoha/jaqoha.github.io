@@ -326,10 +326,10 @@ const RED=getComputedStyle(document.documentElement).getPropertyValue('--rec').t
 function useFluid(){
   $('.nfill').remove();
   const name=$('#name');
-  JQFluid.attach(name,{host:name,hit:onLetters,reach:0,force:9,trail:.55,trailR:h=>h*.2,pour:3,fillR:(w,h)=>h*.85,fillTime:.9,curl:28,velKeep:.985,inkKeep:.998,inkDrain:.955,lo:.28,hi:.5,
+  JQFluid.attach(name,{host:name,hit:onLetters,reach:0,force:9,trail:.55,trailR:h=>h*.2,pour:3.2,stir:60,exitPush:1.2,fillR:(w,h)=>h*.85,fillTime:.9,curl:30,velKeep:.99,inkKeep:1,inkDrain:.99,drainTime:1.1,suck:9,drainR:(w,h)=>w*.9,lo:.3,hi:.4,
     paint(ctx,r){const fs=parseFloat(getComputedStyle(name).fontSize);ctx.font=`900 ${fs}px Inter`;ctx.fillStyle=RED;const m=ctx.measureText('H'),asc=m.fontBoundingBoxAscent,desc=m.fontBoundingBoxDescent;
       letters.forEach(l=>{const b=l.getBoundingClientRect();ctx.fillText(l.textContent,b.left-r.left,b.top-r.top+(b.height-(asc+desc))/2+asc)})}});
-  $$('.btn').forEach(btn=>JQFluid.attach(btn,{reach:40,force:6,trail:.6,trailR:h=>h*.55,pour:4,fillR:(w,h)=>Math.max(w,h)*.85,fillTime:.7,curl:20,velKeep:.98,inkKeep:.999,inkDrain:.95,lo:.22,hi:.48,
+  $$('.btn').forEach(btn=>JQFluid.attach(btn,{reach:40,force:6,trail:.6,trailR:h=>h*.55,pour:4,stir:40,exitPush:1.4,fillR:(w,h)=>Math.max(w,h)*.85,fillTime:.7,curl:22,velKeep:.99,inkKeep:1,inkDrain:.99,drainTime:.9,suck:10,lo:.3,hi:.42,
     paint(ctx,r,w,h){const cs=getComputedStyle(btn),bi=btn.querySelector('.bi').getBoundingClientRect(),lab=btn.querySelector('[data-roll]').dataset.roll;
       ctx.fillStyle='#edeae4';ctx.fillRect(0,0,w,h);ctx.font=`${cs.fontWeight} ${parseFloat(cs.fontSize)}px Inter`;ctx.textBaseline='middle';
       ctx.fillStyle=btn.classList.contains('primary')?RED:'#000';ctx.fillText(lab,bi.left-r.left,bi.top-r.top+bi.height/2)}}));

@@ -18,7 +18,7 @@ in vec2 vUv; in vec2 vL; in vec2 vR; in vec2 vT; in vec2 vB; out vec4 o;`;
 const FS = {
   splat: H + `uniform sampler2D uT; uniform vec2 uPoint; uniform vec2 uSize; uniform float uR; uniform vec3 uC;
     void main(){ vec2 p=(vUv-uPoint)*uSize; float g=exp(-dot(p,p)/(uR*uR)); vec4 b=texture(uT,vUv); o=vec4(b.rgb+uC*g,1.); }`,
-  clampInk: H + `uniform sampler2D uT; void main(){ o=vec4(min(texture(uT,vUv).r,1.),0.,0.,1.); }`,
+  clampInk: H + `uniform sampler2D uT; void main(){ o=vec4(clamp(texture(uT,vUv).r,0.,3.),0.,0.,1.); }`,
   advect: H + `uniform sampler2D uV; uniform sampler2D uS; uniform vec2 uSize; uniform float uDt; uniform float uDis;
     void main(){ vec2 c=vUv-uDt*texture(uV,vUv).xy/uSize; o=uDis*texture(uS,c); o.a=1.; }`,
   curl: H + `uniform sampler2D uV; void main(){ float L=texture(uV,vL).y,R=texture(uV,vR).y,T=texture(uV,vT).x,B=texture(uV,vB).x; o=vec4(.5*(R-L-T+B),0.,0.,1.); }`,
@@ -43,7 +43,7 @@ class Surface {
     c.setAttribute('aria-hidden', 'true');
     c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:inherit';
     (opts.host || el).append(c);
-    this.on = false; this.px = 0; this.py = 0; this.lx = null; this.ly = null; this.hoverT = 0; this.quiet = 0; this.running = false; this.gl = null;
+    this.on = false; this.drainT = 1; this.ex = 0; this.ey = 0; this.px = 0; this.py = 0; this.lx = null; this.ly = null; this.hoverT = 0; this.quiet = 0; this.running = false; this.gl = null;
   }
   init() {
     const r = this.el.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
@@ -123,7 +123,7 @@ class Surface {
       if (this.lx !== null) { const dx = x - this.lx, dy = y - this.ly; if (dx || dy) this.queue.push([x, y, dx, dy]); }
       else this.hoverT = 0;
       this.lx = x; this.ly = y; this.quiet = 0; this.wake();
-    } else { this.lx = null; }
+    } else { if (this.lx !== null && this.gl) { this.ex = Math.max(0, Math.min(this.w, x)); this.ey = Math.max(0, Math.min(this.h, y)); this.drainT = 0; const dx = x - this.lx, dy = y - this.ly, k = this.o.exitPush; this.queue.push([this.lx, this.ly, dx * k, dy * k, true]); } this.lx = null; }
     this.on = near; this.px = x; this.py = y;
   }
   off() { this.on = false; this.lx = null; }
@@ -132,8 +132,9 @@ class Surface {
     const gl = this.gl; if (!gl) { this.running = false; return; }
     const dt = Math.min(.033, (now - this.last) / 1000); this.last = now;
     const o = this.o, S = this.sim;
-    for (const [x, y, dx, dy] of this.queue.splice(0)) this.splat(x, y, dx * o.force, dy * o.force, this.inside ? o.trail : o.trail * .5, o.trailR(this.h));
-    if (this.on && this.inside) { this.hoverT = Math.min(1, this.hoverT + dt / o.fillTime); this.splat(this.px, this.py, 0, 0, o.pour * dt, o.fillR(this.w, this.h) * (.35 + .65 * this.hoverT)); }
+    for (const [x, y, dx, dy, exit] of this.queue.splice(0)) this.splat(x, y, dx * o.force, dy * o.force, exit ? 0 : (this.inside ? o.trail : o.trail * .35), o.trailR(this.h) * (exit ? 1.6 : 1));
+    if (this.on && this.inside) { this.hoverT = Math.min(1, this.hoverT + dt / o.fillTime); const j = o.fillR(this.w, this.h) * .18;
+      this.splat(this.px + (Math.random() - .5) * j, this.py + (Math.random() - .5) * j, (Math.random() - .5) * o.stir, (Math.random() - .5) * o.stir, o.pour * dt, o.fillR(this.w, this.h) * (.35 + .65 * this.hoverT)); }
     this.pass('curl', this.crl, (U, tex) => tex('uV', this.vel.r.t));
     this.pass('vort', this.vel.w, (U, tex) => { tex('uV', this.vel.r.t); tex('uC', this.crl.t); gl.uniform1f(U.uK, o.curl); gl.uniform1f(U.uDt, dt); }); this.vel.swap();
     this.pass('div', this.dvg, (U, tex) => tex('uV', this.vel.r.t));
@@ -146,8 +147,11 @@ class Surface {
     this.pass('advect', this.ink.w, (U, tex) => { tex('uV', this.vel.r.t); tex('uS', this.ink.r.t); gl.uniform2f(U.uSize, this.w, this.h); gl.uniform1f(U.uDt, dt); gl.uniform1f(U.uDis, Math.pow(keep, dt * 60)); }); this.ink.swap();
     gl.clearColor(0, 0, 0, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.c.width, this.c.height); gl.clear(gl.COLOR_BUFFER_BIT);
     this.pass('show', null, (U, tex) => { tex('uInk', this.ink.r.t); tex('uFill', this.fill); gl.uniform1f(U.uLo, o.lo); gl.uniform1f(U.uHi, o.hi); });
+    if (!this.on && this.drainT < 1) { this.drainT = Math.min(1, this.drainT + dt / o.drainTime); const e = this.drainT * this.drainT, j = this.h * .25, R = (o.drainR || o.fillR)(this.w, this.h);
+      this.splat(this.ex + (Math.random() - .5) * j, this.ey + (Math.random() - .5) * j, 0, 0, -o.suck * dt, R * (.2 + 1.3 * e)); }
+    if (this.on) this.drainT = 1;
     if (!this.on) this.quiet += dt;
-    if (this.quiet > 2.5) { this.running = false; gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return; }
+    if (this.quiet > 4) { this.running = false; gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return; }
     requestAnimationFrame(t => this.frame(t));
   }
 }
