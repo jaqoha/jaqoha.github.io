@@ -71,7 +71,7 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 @media(max-width:700px){.links a.rl{display:none}}
 </style>
 <nav id="nav" aria-label="Main">
-  <a class="logo serif rl" href="#top"><span class="roll" data-roll="J.V"></span></a>
+  <a class="logo serif rl" href="#top"><span class="roll" data-roll="J.V."></span></a>
   <div class="links">
     <a class="rl" href="#about"><span class="roll" data-roll="About"></span></a>
     <a class="rl" href="#work"><span class="roll" data-roll="Work"></span></a>
@@ -95,9 +95,9 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 .hcap{position:relative;z-index:3;padding:0 var(--side) clamp(36px,6vh,64px)}
 .name{font-size:var(--t-name);margin:0 0 clamp(4px,1vh,14px) -.03em;display:flex;line-height:1;padding-bottom:.06em;overflow:hidden}
 .name span{display:inline-block;transform:translateY(110%);animation:up 1.2s var(--ease) forwards;transition:transform .6s var(--spring)}
-.name.done span{animation:none;transform:none}
-.name.done span.on{font-style:italic;color:var(--rec);transform:translateY(-4%)}
-.name span{transition:transform .6s var(--spring),color .5s var(--ease)}
+.name.done{overflow:visible}
+.name.done span{animation:none;transform:none;transition:transform .7s var(--ease),color .5s var(--ease)}
+.name.done span.on{color:var(--rec);transform:translateY(-3%) skewX(-12deg)}
 .red{color:var(--rec);font-style:italic}
 @keyframes up{to{transform:none}}
 .hrow{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;border-top:1px solid #edeae240;padding-top:18px;opacity:0;animation:fade 1s .9s var(--ease) forwards}
