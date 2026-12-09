@@ -26,7 +26,7 @@ One family: **Inter** (free, Google Fonts), variable weights 400 to 900 plus ita
 
 - Display (`.disp`): Inter Black 900, letter-spacing -0.06em, line height 0.92. Squeezed tight like a title card. Used for the name, the logo, section titles and the cut wipe.
 - Lead and bio: Inter 800, letter-spacing -0.04em. Clean, no grain.
-- Text: Inter 400/500 at normal spacing. Numbers in timecode use `tabular-nums`.
+- Text: Inter 400/500 at normal spacing.
 - Accent words (`.red`): red Inter Black italic. Once per section at most.
 
 **Grain** (the Photoshop Dissolve + Gaussian blur look) is a live SVG filter, so text stays real and sharp at any size:
@@ -42,7 +42,7 @@ One family: **Inter** (free, Google Fonts), variable weights 400 to 900 plus ita
 | `--t-lead` | clamp(24px, 3vw, 40px) / 1.05 | Hero line, modal title |
 | `--t-body` | 16px / 1.55 | Body |
 | `--t-small` | 14px / 1.45 | Captions, nav |
-| `--t-micro` | 12px / 1.4 | Viewfinder readouts |
+| `--t-micro` | 12px / 1.4 | Cursor label, tiny tags |
 
 ## Spacing
 
