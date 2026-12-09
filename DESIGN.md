@@ -55,7 +55,7 @@ Page side padding: max(4vw, 16px). Content width: 1400px. Section spacing: clamp
 - **Focus**: 2px white ring, 3px offset, on every control.
 - **Cursor** (mouse only): small red dot plus a ring that follows with lag and grows into a "Watch" bubble over videos.
 - **Viewfinder** (hero): corner brackets, REC dot with running timecode, format readout.
-- **Work card**: media frame, format tag, title and category under it. Tilts with inertia on hover.
+- **Work card**: media frame, title and category under it. On hover the card lifts 6px and the image zooms to 1.05 inside the frame. No format tags, no 3D tilt.
 - **Cut**: a red block wipes up over the screen with the project title, then reveals the player.
 - **Work wall**: tilted 3D floor of work tiles that follows the mouse. Decorative, hidden from screen readers and the keyboard (the grid below holds the same work).
 
