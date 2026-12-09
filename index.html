@@ -96,12 +96,11 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 /* liquid fill (Griflan): a copy of the name filled with a flowing, glowing gradient,
    revealed by a liquid mask that pours in, streaks and drips (script: Liquid) */
 .nfill{position:absolute;inset:0;display:flex;padding:inherit;pointer-events:none;color:transparent;visibility:hidden;
-  background:linear-gradient(100deg,#ff1414,#e8000d 35%,#ff2a1f 65%,#ff1414);background-size:200% 100%;
-  -webkit-background-clip:text;background-clip:text;animation:flow 5s linear infinite;
+  background:var(--rec);
+  -webkit-background-clip:text;background-clip:text;
   -webkit-mask-image:linear-gradient(#0000,#0000);mask-image:linear-gradient(#0000,#0000)}
 .name.done .nfill{visibility:visible}
 .nfill span{display:inline-block}
-@keyframes flow{to{background-position:200% 0}}
 .red{color:var(--rec);font-style:italic;padding-right:.04em}
 @keyframes up{to{transform:none}}
 .hrow{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;opacity:0;animation:fade 1s .9s var(--ease) forwards}
@@ -299,8 +298,9 @@ setTimeout(()=>$('#name').classList.add('done'),still?0:1700);
    Soft-edged radial gradients, so the overlaps smear together like ink with a glow. */
 class Liquid{
   constructor(layer,o){this.el=layer;this.o=o;this.on=false;this.px=0;this.py=0;this.lx=null;this.ly=null;this.m={x:0,y:0,r:0,t:0};this.p=[];this.idle=true}
-  move(cx,cy){const r=this.el.getBoundingClientRect();if(!r.width){if(this.on)this.off();return}const o=this.o,x=cx-r.left,y=cy-r.top,
-      inside=x>=0&&y>=0&&x<=r.width&&y<=r.height,near=x>=-o.reach&&y>=-o.reach&&x<=r.width+o.reach&&y<=r.height+o.reach;
+  move(cx,cy){const r=this.el.getBoundingClientRect();if(!r.width){if(this.on)this.off();return}const o=this.o,x=cx-r.left,y=cy-r.top;
+    let inside=x>=0&&y>=0&&x<=r.width&&y<=r.height,near=x>=-o.reach&&y>=-o.reach&&x<=r.width+o.reach&&y<=r.height+o.reach;
+    if(o.hit){inside=near=o.hit(cx,cy)}
     if(near&&!this.on){this.m.x=x;this.m.y=y;this.lx=x;this.ly=y}
     this.on=near;this.px=x;this.py=y;this.w=r.width;this.h=r.height;
     this.m.t=inside?o.full(r):near?o.near(r):0;
@@ -319,7 +319,10 @@ class Liquid{
 }
 const liquids=[];
 if(fine&&!still){
-  liquids.push(new Liquid($('.nfill'),{reach:0,core:88,pcore:80,g:.12,fade:.014,full:r=>r.height*1.35,near:()=>0,blob:r=>r.height*.55}));
+  const letters=$$('#name > span:not(.nfill)');
+  /* letter boxes trimmed to the capital height, so empty space above and beside the name does nothing */
+  const onLetters=(cx,cy)=>letters.some(l=>{const b=l.getBoundingClientRect(),t=b.height*.14,u=b.height*.1;return cx>=b.left&&cx<=b.right&&cy>=b.top+t&&cy<=b.bottom-u});
+  liquids.push(new Liquid($('.nfill'),{hit:onLetters,reach:0,core:88,pcore:80,g:.12,fade:.014,full:r=>r.height*1.35,near:()=>0,blob:r=>r.height*.55}));
   $$('.btn').forEach(b=>{const f=document.createElement('span');f.className='bfill';f.setAttribute('aria-hidden','true');f.innerHTML=b.querySelector('.bi').innerHTML;b.append(f);
     liquids.push(new Liquid(f,{reach:46,core:62,pcore:30,g:.22,fade:.02,full:r=>Math.hypot(r.width,r.height)*1.1,near:r=>r.height*.55,blob:r=>r.height*.75}))});
   addEventListener('pointermove',e=>{if(e.pointerType==='mouse')liquids.forEach(l=>l.move(e.clientX,e.clientY))},{passive:true});
