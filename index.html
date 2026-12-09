@@ -170,11 +170,11 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 .card.hide{display:none}
 .card.pop{animation:pop .6s var(--ease) both}
 @keyframes pop{from{opacity:0;transform:translateY(20px)}}
-.frame{position:relative;border-radius:var(--r-media);overflow:hidden;will-change:transform;outline:1px solid #ffffff14;outline-offset:-1px;transition:box-shadow .6s}
-.card:hover .frame{box-shadow:var(--lift)}
+.frame{position:relative;border-radius:var(--r-media);overflow:hidden;outline:1px solid #ffffff14;outline-offset:-1px;transition:transform .7s var(--ease),box-shadow .7s var(--ease)}
+.card:hover .frame{transform:translateY(-6px);box-shadow:var(--lift)}
+.card:active .frame{transform:translateY(-2px) scale(.985);transition-duration:.15s}
 .media{background:var(--raised) center/cover no-repeat;transform:scale(1.02);transition:transform .9s var(--ease),background .7s}
-.card:hover .media{transform:scale(1.07);background:#1d1d1d}
-.fmt{position:absolute;left:10px;top:10px;z-index:1;font:500 var(--t-micro) var(--sans);color:var(--mute);font-variant-numeric:tabular-nums}
+.card:hover .media{transform:scale(1.05);background-color:#1d1d1d}
 .cap{display:flex;justify-content:space-between;gap:12px;padding:12px 2px 0;font-size:var(--t-small)}
 .cap b{font-weight:500}.cap span{color:var(--mute);text-align:right}
 @media(max-width:560px){.grid{columns:2;column-gap:10px}.card{margin-bottom:18px}.cap{flex-direction:column;gap:0;font-size:13px}.cap span{text-align:left}}
@@ -255,7 +255,7 @@ const P=[
  ['Surfskate Vilnius','Personal','9:16','Street edit'],
  ['Burger ad','Meta ads','9:16','Food spot for Reels']];
 const ratio=r=>r.replace(':',' / ');
-$('#grid').innerHTML=P.map((p,i)=>`<button class="card" data-i="${i}" data-cat="${p[1]}"><div class="frame"><span class="fmt">${p[2]}</span><div class="media" style="aspect-ratio:${ratio(p[2])}" ${p[4]?`data-yt="${p[4]}"`:''}></div></div><div class="cap"><b>${p[0]}</b><span>${p[1]}</span></div></button>`).join('');
+$('#grid').innerHTML=P.map((p,i)=>`<button class="card" data-i="${i}" data-cat="${p[1]}"><div class="frame"><div class="media" style="aspect-ratio:${ratio(p[2])}" ${p[4]?`data-yt="${p[4]}"`:''}></div></div><div class="cap"><b>${p[0]}</b><span>${p[1]}</span></div></button>`).join('');
 $('#tabs').innerHTML=CATS.map(c=>`<button class="btn quiet mag" data-c="${c}" aria-pressed="${c==='All'}"><span class="bi"><span class="roll" data-roll="${c}"></span></span></button>`).join('');
 $('#plane').innerHTML=Array.from({length:24},(_,i)=>`<button class="tile" tabindex="-1" data-i="${i%P.length}" data-t="${P[i%P.length][0]}"${P[i%P.length][4]?` style="background:#000 url(https://i.ytimg.com/vi/${P[i%P.length][4]}/hqdefault.jpg) center/cover"`:''}></button>`).join('');
 $$('[data-roll]').forEach(roll);
@@ -328,8 +328,7 @@ function frame(){
   if(cv.getBoundingClientRect().bottom>0)draw();
   drift+=.0025;wx=lerp(wx,tx,.06);wy=lerp(wy,ty,.06);
   $('#plane').style.transform=`rotateX(${52-wy*8}deg) rotateZ(${-14+wx*6}deg) translate3d(${-wx*220+Math.sin(drift)*260}px,${-wy*160}px,0)`;
-  cards.forEach(c=>{c.x=lerp(c.x,c.tx,.1);c.y=lerp(c.y,c.ty,.1);c.f.style.transform=`rotateY(${c.x*12}deg) rotateX(${-c.y*12}deg)`});
-  mags.forEach(m=>{m.x=lerp(m.x,m.tx,.15);m.y=lerp(m.y,m.ty,.15);m.b.style.transform=`translate(${m.x}px,${m.y}px)`});
+    mags.forEach(m=>{m.x=lerp(m.x,m.tx,.15);m.y=lerp(m.y,m.ty,.15);m.b.style.transform=`translate(${m.x}px,${m.y}px)`});
   cur.style.transform=`translate(${mx}px,${my}px)`;rx=lerp(rx,mx,.16);ry=lerp(ry,my,.16);ring.style.transform=`translate(${rx}px,${ry}px)`;
   requestAnimationFrame(frame)}
 if(still){$('#plane').style.transform='rotateX(52deg) rotateZ(-14deg)';tick()}else frame();
