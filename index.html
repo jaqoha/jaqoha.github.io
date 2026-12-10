@@ -198,7 +198,7 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 .media.real small{display:block;margin-bottom:8px;font:500 var(--t-micro)/1.3 var(--sans);letter-spacing:0;color:var(--mute)}
 .cap{display:flex;justify-content:space-between;gap:12px;padding:12px 2px 0;font-size:var(--t-small)}
 .cap b{font-weight:500}.cap span{color:var(--mute);text-align:right}
-@media(max-width:560px){.grid{columns:2;column-gap:10px}.card{margin-bottom:18px}.cap{flex-direction:column;gap:0;font-size:13px}.cap span{text-align:left}}
+@media(max-width:560px){.grid{columns:auto;display:flex;align-items:flex-start;gap:10px}.grid>.col{flex:1;min-width:0}.card{margin-bottom:18px}.cap{flex-direction:column;gap:0;font-size:13px}.cap span{text-align:left}}
 </style>
 <section class="work" id="work" aria-labelledby="workTitle">
   <div class="whead">
@@ -299,10 +299,20 @@ $$('[data-roll]').forEach(roll);
 const thumb=(id,cb)=>{const sizes=['maxresdefault','sddefault','hqdefault'];const tryOne=i=>{const im=new Image();im.onload=()=>im.naturalWidth>120||i===sizes.length-1?cb(im.src,sizes[i]):tryOne(i+1);im.onerror=()=>i<sizes.length-1&&tryOne(i+1);im.src=`https://i.ytimg.com/vi/${id}/${sizes[i]}.jpg`};tryOne(0)};
 $$('.media[data-yt]').forEach(m=>thumb(m.dataset.yt,(src,size)=>{m.style.backgroundImage=`url(${src})`;if(size!=='maxresdefault')m.style.backgroundSize='100% auto'}));
 
+/* phones: two columns that start on the same line, filled in list order (the shorter column gets the next card) */
+const phone=matchMedia('(max-width:560px)');
+function layoutGrid(){const g=$('#grid'),all=[...g.querySelectorAll('.card')].sort((a,b)=>a.dataset.i-b.dataset.i);
+  g.querySelectorAll(':scope > .col').forEach(c=>c.remove());
+  if(!phone.matches){all.forEach(k=>g.appendChild(k));return}
+  const cols=[0,1].map(()=>{const c=document.createElement('div');c.className='col';g.appendChild(c);return c}),h=[0,0];
+  all.forEach(k=>{if(k.classList.contains('hide')){cols[0].appendChild(k);return}
+    const[rw,rh]=P[k.dataset.i][2].split(':').map(Number),i=h[1]<h[0]?1:0;h[i]+=rh/rw+.28;cols[i].appendChild(k)})}
+layoutGrid();phone.addEventListener('change',layoutGrid);
+
 /* filters */
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;
   $$('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  $$('.card').forEach(k=>{const show=c==='All'||k.dataset.cat===c;k.classList.toggle('hide',!show);k.classList.remove('pop');if(show&&!still){void k.offsetWidth;k.classList.add('pop')}})});
+  $$('.card').forEach(k=>{const show=c==='All'||k.dataset.cat===c;k.classList.toggle('hide',!show);k.classList.remove('pop');if(show&&!still){void k.offsetWidth;k.classList.add('pop')}});layoutGrid()});
 
 /* hero footage: a lighter vertical cut on phones, the wide one on computers; plays only while on screen */
 let t=0;
