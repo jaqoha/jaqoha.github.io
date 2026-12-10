@@ -79,6 +79,16 @@ Page side padding: max(4vw, 16px). Content width: 1400px. Section spacing: clamp
 
 A light sweeps through the bio at one steady pace. Each word's place is set by the letters before it, the sweep has a soft edge a few words wide, and it moves at a constant speed toward the scroll position (never faster), so it looks the same however you scroll. It starts when the paragraph's top passes 62% of the screen and is complete at 24%.
 
+## Checklist rules (Vercel Web Interface Guidelines)
+
+- Labels for links and buttons go on the `<a>`/`<button>` itself, never on an inner span.
+- The hero loop has a Pause/Play button (`#vbtn`).
+- While the player is open: page behind is `inert`, body scroll is locked, the URL is `#watch-<project>` and Back closes it.
+- Skip link first in the page; content sits in `<main id="main">`.
+- Safe-area insets on nav, sides, footer and player; `theme-color` black.
+- Curly apostrophes in copy; `text-wrap: balance` on headings; brand names `translate="no"`.
+- The 3D wall only animates while on screen.
+
 ## Motion
 
 One page-load moment: the name rises letter by letter.
