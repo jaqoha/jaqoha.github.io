@@ -3,10 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0b0a09">
 <title>Jokūbas Vaitkevičius · Video Editor</title>
 <meta name="description" content="Jokūbas Vaitkevičius (Jaqoha): video editor and graphic designer from Lithuania. YouTube videos, Reels, TikToks and Meta ads that stop the scroll.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23FF3B30'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jaqoha.github.io/">
+<meta property="og:title" content="Jaqoha · Jokūbas Vaitkevičius, video editor">
+<meta property="og:description" content="Cuts so tight your thumb forgets to scroll. YouTube videos, Reels, TikToks and Meta ads.">
+<meta property="og:image" content="https://jaqoha.github.io/media/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JAQOHA over a surfer on a big wave">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0a09'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23FF3B30'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
@@ -16,7 +25,7 @@
    video black, subtitle white, red only for REC and the cut. */
 :root{
   color-scheme:dark;
-  --black:#000;--raised:#141414;--line:#262626;--white:#edeae4;--mute:#8c8882;--rec:#ff3b30;
+  --black:#0b0a09;--raised:#161413;--line:#282624;--white:#edeae4;--mute:#8c8882;--rec:#ff3b30;
   --display:'Inter',system-ui,sans-serif;--sans:'Inter',system-ui,sans-serif;
   --t-name:clamp(72px,14.5vw,300px);--t-title:clamp(64px,12vw,180px);--t-bio:clamp(30px,4.4vw,64px);--t-lead:clamp(24px,3vw,40px);--t-small:14px;--t-micro:12px;
   --side:max(4vw,16px,env(safe-area-inset-left),env(safe-area-inset-right));--section:clamp(80px,14vh,160px);--r-media:6px;
@@ -44,7 +53,7 @@ main:focus{outline:none}
 .btn{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--white);background:transparent;color:var(--white);font:500 var(--t-small) var(--sans);text-decoration:none;cursor:pointer;transition:color .45s var(--ease)}
 /* liquid fill (Griflan): a white copy of the button sits on top and is revealed by a liquid mask (script: Liquid) */
 .bfill{position:absolute;inset:-1px;display:flex;align-items:center;justify-content:center;border-radius:inherit;background:var(--white);color:var(--black);pointer-events:none;-webkit-mask-image:linear-gradient(#0000,#0000);mask-image:linear-gradient(#0000,#0000)}
-.btn.primary{background:var(--rec);border-color:var(--rec);color:var(--white)}
+.btn.primary{background:var(--rec);border-color:var(--rec);color:var(--black)}
 .btn.primary .bfill{color:var(--rec)}
 .btn.quiet{border-color:#ffffff38}
 .btn[aria-pressed=true]{background:var(--white);color:var(--black);border-color:var(--white)}
@@ -75,10 +84,12 @@ main:focus{outline:none}
 
 <style>
 nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(14px,env(safe-area-inset-top)) var(--side) 14px;transition:background .5s}
-nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.logo{font-size:26px;text-decoration:none}
+nav.solid{background:rgba(11,10,9,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.logo{font-size:26px;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+nav::before{content:"";position:absolute;inset:0 0 -48px;z-index:-1;pointer-events:none;background:linear-gradient(rgba(11,10,9,.55),rgba(11,10,9,0));transition:opacity .5s}
+nav.solid::before{opacity:0}
 .links{display:flex;align-items:center;gap:4px}
-.links a.rl{padding:10px 14px;text-decoration:none;font-size:var(--t-small);color:var(--mute);transition:color .4s}
+.links a.rl{padding:12px 14px;text-decoration:none;font-size:var(--t-small);color:#cfcbc5;transition:color .4s}
 .links a.rl:hover{color:var(--white)}
 @media(max-width:700px){.links a.rl{display:none}}
 </style>
@@ -95,8 +106,8 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 
 <style>
 .hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;display:grid;align-items:end}
-.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
-.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0009 0%,transparent 28%,transparent 46%,#000f 100%)}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--black)}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(11,10,9,.6) 0%,transparent 28%,transparent 46%,var(--black) 100%)}
 .vbtn{position:absolute;z-index:4;right:calc(var(--side) - 16px);bottom:max(2px,env(safe-area-inset-bottom));width:44px;height:44px;padding:0;border:0;background:none;color:var(--white);opacity:.6;cursor:pointer;display:grid;place-items:center;transition:opacity .3s}
 .vbtn:hover,.vbtn:focus-visible{opacity:1}
 .vbtn svg{width:12px;height:12px;fill:currentColor}
@@ -165,8 +176,8 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 
 <style>
 .wall{position:relative;height:min(100vh,860px);min-height:520px;overflow:hidden;perspective:1400px;border-block:1px solid var(--line)}
-.wall::before,.wall::after{content:"";position:absolute;inset:0 0 auto;height:30%;z-index:3;pointer-events:none;background:linear-gradient(#000,transparent)}
-.wall::after{inset:auto 0 0;background:linear-gradient(transparent,#000)}
+.wall::before,.wall::after{content:"";position:absolute;inset:0 0 auto;height:30%;z-index:3;pointer-events:none;background:linear-gradient(var(--black),transparent)}
+.wall::after{inset:auto 0 0;background:linear-gradient(transparent,var(--black))}
 .plane{position:absolute;left:50%;top:50%;width:2400px;margin-left:-1200px;margin-top:-650px;display:grid;grid-template-columns:repeat(6,1fr);gap:46px;transform-style:preserve-3d;will-change:transform}
 .tile{position:relative;aspect-ratio:4/3;border:1px solid #ffffff14;padding:0;border-radius:var(--r-media);cursor:pointer;background:var(--raised);box-shadow:var(--lift);transition:transform .7s var(--ease),background .7s,border-color .7s}
 .tile:nth-child(3n){aspect-ratio:3/4}.tile:nth-child(4n+1){aspect-ratio:16/10}
@@ -183,9 +194,9 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 .whead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:16px}
 .whead h2{font-size:var(--t-title);margin:0}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
-.tabs .btn{min-height:40px;padding:0 16px;font-size:13px}
+.tabs .btn{min-height:44px;padding:0 16px;font-size:13px}
 .note{color:var(--mute);font-size:var(--t-small);margin:0 0 28px}
-.grid{columns:3 300px;column-gap:18px}
+.grid{display:flex;align-items:flex-start;gap:18px}.grid>.col{flex:1;min-width:0}.grid>.held{display:none}
 .card{break-inside:avoid;margin:0 0 24px;display:block;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer;perspective:1000px}
 .card.hide{display:none}
 .card.pop{animation:pop .6s var(--ease) both}
@@ -198,14 +209,13 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 .media.real small{display:block;margin-bottom:8px;font:500 var(--t-micro)/1.3 var(--sans);letter-spacing:0;color:var(--mute)}
 .cap{display:flex;justify-content:space-between;gap:12px;padding:12px 2px 0;font-size:var(--t-small)}
 .cap b{font-weight:500}.cap span{color:var(--mute);text-align:right}
-@media(max-width:560px){.grid{columns:auto;display:flex;align-items:flex-start;gap:10px}.grid>.col{flex:1;min-width:0}.card{margin-bottom:18px}.cap{flex-direction:column;gap:0;font-size:13px}.cap span{text-align:left}}
+@media(max-width:560px){.grid{gap:10px}.card{margin-bottom:18px}.cap{flex-direction:column;gap:0;font-size:13px}.cap span{text-align:left}}
 </style>
 <section class="work" id="work" aria-labelledby="workTitle">
   <div class="whead">
     <h2 class="disp grain-md" id="workTitle">Wo<span class="red">r</span>k</h2>
     <div class="tabs" id="tabs" role="group" aria-label="Filter work"></div>
   </div>
-  <p class="note">Eight projects are live. The empty cards are placeholders until the rest is picked.</p>
   <div class="grid" id="grid"></div>
 </section>
 
@@ -238,12 +248,12 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 .wipe.out{transform:translateY(-100%);border-radius:0 0 40% 40%/0 0 12% 12%;transition:transform .75s var(--ease),border-radius .75s var(--ease)}
 .wipe h3{margin:0;font-size:clamp(56px,11vw,170px);text-align:center;padding:0 16px;opacity:0;transform:translateY(40px);transition:opacity .6s .2s var(--ease),transform .6s .2s var(--ease)}
 .wipe.in h3{opacity:1;transform:none}
-.modal{position:fixed;inset:0;z-index:70;background:#000f;display:none;place-items:center;padding:max(72px,env(safe-area-inset-top)) var(--side) max(24px,env(safe-area-inset-bottom));overscroll-behavior:contain;overflow:auto}
+.modal{position:fixed;inset:0;z-index:70;background:var(--black);display:none;place-items:center;padding:max(72px,env(safe-area-inset-top)) var(--side) max(24px,env(safe-area-inset-bottom));overscroll-behavior:contain;overflow:auto}
 body.locked{overflow:hidden}
 .modal.on{display:grid;animation:fade .4s var(--ease)}
 .mbox{width:min(1100px,100%);display:grid;gap:16px}
 .mvid iframe{width:100%;height:100%;border:0;border-radius:inherit}
-.mvid video{width:100%;height:100%;display:block;background:#000;object-fit:contain}
+.mvid video{width:100%;height:100%;display:block;background:var(--black);object-fit:contain}
 .mvid{overflow:hidden;border-radius:var(--r-media);background:var(--raised);display:grid;place-items:center;color:var(--mute);font-size:var(--t-small);max-height:76vh;margin:0 auto;width:100%}
 .mtop{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .mtop h3{margin:0;font-size:var(--t-lead)}
@@ -272,9 +282,9 @@ const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const lerp=(a,b,t)=>a+(b-a)*t;
 const roll=el=>{const t=el.dataset.roll;(el.closest('a,button')||el).setAttribute('aria-label',t==='J.V.'?'Jaqoha, back to top':t);el.innerHTML=[...t].map((c,i)=>`<span class="ch" aria-hidden="true" style="--i:${i}">${c===' '?'&nbsp;':c}</span>`).join('')};
 
-/* projects (placeholders until real media is picked) */
-const CATS=['All','Surf Inn','Freelance','Personal','Meta ads','Graphic design'];
-const P=[
+/* projects: only ones with real media are shown; the rest wait in ALL until their video is picked */
+const CATS0=['All','Surf Inn','Freelance','Personal','Meta ads','Graphic design'];
+const ALL=[
  ['How is Lithuania so happy?','Personal','16:9','YouTube video on my channel','teTTLG7Ksi8'],
  ['basedspace, explained','Freelance','1:1','Reel for basedcollective',,{ig:'DMvN3odyUzH',credit:'Filmed and edited by me'}],
  ['Surf Social throwback','Surf Inn','4:3','Event recap for Surf Inn Klaipėda',,{ig:'Dbiz2RpCehh'}],
@@ -289,25 +299,29 @@ const P=[
  ['Surf school poster','Graphic design','4:5','Season poster'],
  ['Surfskate Vilnius','Personal','9:16','Street edit'],
  ['Burger ad','Meta ads','9:16','Food spot for Reels']];
+const P=ALL.filter(p=>p[4]||p[5]);
+const CATS=CATS0.filter(c=>c==='All'||P.some(p=>p[1]===c));
 const ratio=r=>r.replace(':',' / ');
 $('#grid').innerHTML=P.map((p,i)=>`<button class="card" data-i="${i}" data-cat="${p[1]}"><div class="frame"><div class="media${p[5]&&!p[5].poster?' real':''}" style="aspect-ratio:${ratio(p[2])}${p[5]&&p[5].poster?`;background-image:url(${p[5].poster})`:''}" ${p[4]?`data-yt="${p[4]}"`:''}>${p[5]&&!p[5].poster?`<span><small>${p[1]}</small>${p[0]}</span>`:''}</div></div><div class="cap"><b>${p[0]}</b><span>${p[1]}</span></div></button>`).join('');
 $('#tabs').innerHTML=CATS.map(c=>`<button class="btn quiet mag" data-c="${c}" aria-pressed="${c==='All'}"><span class="bi"><span class="roll" data-roll="${c}"></span></span></button>`).join('');
-$('#plane').innerHTML=Array.from({length:24},(_,i)=>`<button class="tile" tabindex="-1" data-i="${i%P.length}" data-t="${P[i%P.length][0]}"${P[i%P.length][4]?` style="background:#000 url(https://i.ytimg.com/vi/${P[i%P.length][4]}/hqdefault.jpg) center/cover"`:P[i%P.length][5]&&P[i%P.length][5].poster?` style="background:#000 url(${P[i%P.length][5].poster}) center/cover"`:''}></button>`).join('');
+$('#plane').innerHTML=Array.from({length:24},(_,i)=>`<button class="tile" tabindex="-1" data-i="${i%P.length}" data-t="${P[i%P.length][0]}"${P[i%P.length][4]?` style="background:var(--black) url(https://i.ytimg.com/vi/${P[i%P.length][4]}/hqdefault.jpg) center/cover"`:P[i%P.length][5]&&P[i%P.length][5].poster?` style="background:var(--black) url(${P[i%P.length][5].poster}) center/cover"`:''}></button>`).join('');
 $$('[data-roll]').forEach(roll);
 
 /* YouTube thumbnails: use the biggest size that exists (missing sizes come back as a 120px grey image) */
 const thumb=(id,cb)=>{const sizes=['maxresdefault','sddefault','hqdefault'];const tryOne=i=>{const im=new Image();im.onload=()=>im.naturalWidth>120||i===sizes.length-1?cb(im.src,sizes[i]):tryOne(i+1);im.onerror=()=>i<sizes.length-1&&tryOne(i+1);im.src=`https://i.ytimg.com/vi/${id}/${sizes[i]}.jpg`};tryOne(0)};
 $$('.media[data-yt]').forEach(m=>thumb(m.dataset.yt,(src,size)=>{m.style.backgroundImage=`url(${src})`;if(size!=='maxresdefault')m.style.backgroundSize='100% auto'}));
 
-/* phones: two columns that start on the same line, filled in list order (the shorter column gets the next card) */
-const phone=matchMedia('(max-width:560px)');
-function layoutGrid(){const g=$('#grid'),all=[...g.querySelectorAll('.card')].sort((a,b)=>a.dataset.i-b.dataset.i);
-  g.querySelectorAll(':scope > .col').forEach(c=>c.remove());
-  if(!phone.matches){all.forEach(k=>g.appendChild(k));return}
-  const cols=[0,1].map(()=>{const c=document.createElement('div');c.className='col';g.appendChild(c);return c}),h=[0,0];
-  all.forEach(k=>{if(k.classList.contains('hide')){cols[0].appendChild(k);return}
-    const[rw,rh]=P[k.dataset.i][2].split(':').map(Number),i=h[1]<h[0]?1:0;h[i]+=rh/rw+.28;cols[i].appendChild(k)})}
-layoutGrid();phone.addEventListener('change',layoutGrid);
+/* work grid: columns that start on the same line, filled in list order (each card goes to the shortest column) */
+const phone=matchMedia('(max-width:560px)');let nCols=0;
+const colCount=()=>phone.matches?2:Math.max(2,Math.min(3,Math.floor(($("#grid").clientWidth+18)/318)));
+function layoutGrid(){const g=$('#grid'),all=[...g.querySelectorAll('.card')].sort((a,b)=>a.dataset.i-b.dataset.i);nCols=colCount();
+  g.querySelectorAll(':scope > .col,:scope > .held').forEach(c=>c.remove());
+  const mk=c=>{const d=document.createElement('div');d.className=c;g.appendChild(d);return d};
+  const cols=Array.from({length:nCols},()=>mk('col')),held=mk('held');
+  all.forEach(k=>{if(k.classList.contains('hide')){held.appendChild(k);return}
+    cols.reduce((a,b)=>b.offsetHeight<a.offsetHeight?b:a).appendChild(k)})}
+layoutGrid();
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(colCount()!==nCols)layoutGrid()},150)});
 
 /* filters */
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;

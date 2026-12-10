@@ -11,11 +11,11 @@ white like subtitles, red like REC: the accent that marks what matters.
 
 | Token | Value | Role |
 |---|---|---|
-| `--black` | `#000000` | Page background. True video black, so footage blends into the page. |
-| `--raised` | `#141414` | Placeholder media, modal surfaces. |
+| `--black` | `#0B0A09` | Page background. Warm near-black (the reference sites never use pure black); also the label colour on red buttons (6.6:1). |
+| `--raised` | `#161413` | Placeholder media, modal surfaces. |
 | `--line` | `#262626` | Dividers and outlines. |
 | `--white` | `#EDEAE4` | Text, primary button fill, focus ring. Warm subtitle white. |
-| `--mute` | `#8C8882` | Secondary text and captions (6.0:1 on black). |
+| `--mute` | `#8C8882` | Secondary text and captions (6.0:1 on the background). |
 | `--rec` | `#FF3B30` | The accent: the cut wipe, the name's liquid hover fill, primary buttons, the cursor dot, and red italic accent words (hero line, "r" in Work, "hit", "sold out" in the bio, name letters on hover). |
 
 No gradients as decoration. The only gradient is the dark fade that keeps text readable over video.
@@ -57,7 +57,7 @@ Page side padding: max(4vw, 16px). Content width: 1400px. Section spacing: clamp
 
 ## Components
 
-- **Primary button**: red fill, white text. Hover (Griflan liquid): white liquid starts leaking in from the edge as the cursor approaches, pours in behind the cursor, throws off streaks that keep their momentum and drip down, then fills the button. On leave it drains toward the exit. Where the liquid covers the text, the text turns red (a masked white copy of the button sits on top). No movement of the button itself.
+- **Primary button**: red fill, near-black text (white on red failed contrast). Hover (Griflan liquid): white liquid starts leaking in from the edge as the cursor approaches, pours in behind the cursor, throws off streaks that keep their momentum and drip down, then fills the button. On leave it drains toward the exit. Where the liquid covers the text, the text turns red (a masked white copy of the button sits on top). No movement of the button itself.
 - **Secondary button**: white outline, white text. Hover: the same white liquid, with black text inside it.
 - **Filter**: secondary button; the selected one is filled white.
 - **Focus**: 2px white ring, 3px offset, on every control.
@@ -85,7 +85,7 @@ A light sweeps through the bio at one steady pace. Each word's place is set by t
 - The hero loop has a Pause/Play control (`#vbtn`): a tiny icon only, bottom-right corner of the hero, 60% opacity, no border or background.
 - While the player is open: page behind is `inert`, body scroll is locked, the URL is `#watch-<project>` and Back closes it.
 - Skip link first in the page; content sits in `<main id="main">`.
-- Safe-area insets on nav, sides, footer and player; `theme-color` black.
+- Safe-area insets on nav, sides, footer and player; `theme-color` the page background. Share preview: `media/og.jpg` (1200×630) with Open Graph and Twitter tags. Tap targets at least 44px (filters, logo).
 - Curly apostrophes in copy; `text-wrap: balance` on headings; brand names `translate="no"`.
 - The 3D wall only animates while on screen.
 
@@ -94,6 +94,8 @@ A light sweeps through the bio at one steady pace. Each word's place is set by t
 - Each project: title, group (Surf Inn, Freelance, Personal, Meta ads, Graphic design), shape, one-line description, optional credit line (shown in white under the description in the player, e.g. "Filmed and edited by me").
 - Sources: own video file (`{file, poster}`: plays in the page's own player with controls and sound, poster is the card thumbnail; preferred: clean player, real thumbnail), YouTube id (YouTube's player) or Instagram post id (Instagram's own embed, which adds its header and footer). Files live in `media/`, H.264 mp4 with `faststart`. Files the user supplies as H.264 mp4 are only re-wrapped (`-c copy`), never re-encoded (the desktop hero is the user's original video stream, audio removed because it is muted); ProRes masters are re-encoded at CRF 16.
 - A project without a thumbnail shows a typographic card: group in small grey, title in Inter 800.
+- Only projects with real media are shown. Planned ones wait in `ALL` in the code; a filter appears only when it has projects. No placeholder cards or placeholder notes on the live site.
+- Grid: 1 to 3 columns (2 on phones) that start on the same line; cards go in list order, each to the shortest column.
 
 ## Motion
 
