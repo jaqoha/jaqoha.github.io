@@ -230,7 +230,8 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 
 <style>
 .wipe{position:fixed;inset:0;z-index:80;background:var(--rec);color:var(--black);display:grid;place-items:center;transform:translateY(100%);visibility:hidden;pointer-events:none;border-radius:40% 40% 0 0/12% 12% 0 0}
-.wipe.in,.wipe.out{visibility:visible}
+.wipe.in,.wipe.out,.wipe.closing{visibility:visible}
+.wipe.closing h3{display:none}
 .wipe.in{transform:none;border-radius:0;transition:transform .75s var(--ease),border-radius .75s var(--ease)}
 .wipe.out{transform:translateY(-100%);border-radius:0 0 40% 40%/0 0 12% 12%;transition:transform .75s var(--ease),border-radius .75s var(--ease)}
 .wipe h3{margin:0;font-size:clamp(56px,11vw,170px);text-align:center;padding:0 16px;opacity:0;transform:translateY(40px);transition:opacity .6s .2s var(--ease),transform .6s .2s var(--ease)}
@@ -416,7 +417,7 @@ const wipe=$('#wipe'),modal=$('#modal');let last=null;
 const slug=i=>'watch-'+P[i][0].toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const lock=on=>{$('#main').inert=on;$('#nav').inert=on;document.body.classList.toggle('locked',on)};
 const show=()=>{modal.classList.add('on');lock(true);$('#mClose').focus()};
-function open(i,fromUrl){const p=P[i];last=document.activeElement;$('#wipeT').textContent=p[0];
+function open(i,fromUrl){if(closing)return;const p=P[i];last=document.activeElement;$('#wipeT').textContent=p[0];
   $('#mT').textContent=p[0];$('#mS').textContent=p[3];
   const v=$('#mV'),wide=p[2]==='16:9';v.style.aspectRatio=ratio(p[2]);v.style.width=wide?'100%':'auto';v.style.height=wide?'auto':'70vh';
   v.innerHTML=p[4]?`<iframe src="https://www.youtube-nocookie.com/embed/${p[4]}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="${p[0]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`:'Video plays here';
@@ -425,9 +426,17 @@ function open(i,fromUrl){const p=P[i];last=document.activeElement;$('#wipeT').te
   wipe.className='wipe in';
   setTimeout(()=>{if(location.hash==='#'+slug(i))show();wipe.className='wipe out'},950);
   setTimeout(()=>{wipe.className='wipe'},1750)}
-const close=fromUrl=>{if(!modal.classList.contains('on'))return;modal.classList.remove('on');lock(false);$('#mV').innerHTML='';
+/* closing mirrors the opening: the red block drops in from the top, the player goes away behind it, then it falls off the bottom */
+let closing=false;
+const close=fromUrl=>{if(!modal.classList.contains('on')||closing)return;
   if(!fromUrl&&location.hash.startsWith('#watch-'))history.replaceState(null,'',location.pathname+location.search);
-  if(last&&last.isConnected)last.focus()};
+  const end=()=>{modal.classList.remove('on');lock(false);$('#mV').innerHTML='';if(last&&last.isConnected)last.focus()};
+  if(still||!wipe.animate){end();return}
+  closing=true;wipe.className='wipe closing';const ez='cubic-bezier(.22,1,.36,1)';
+  wipe.animate([{transform:'translateY(-100%)',borderRadius:'0 0 40% 40%/0 0 12% 12%'},{transform:'none',borderRadius:'0'}],{duration:650,easing:ez,fill:'forwards'}).finished.then(a=>{
+    end();a.cancel();
+    return wipe.animate([{transform:'none',borderRadius:'0'},{transform:'translateY(100%)',borderRadius:'40% 40% 0 0/12% 12% 0 0'}],{duration:700,easing:ez,fill:'forwards'}).finished})
+   .then(a=>{wipe.className='wipe';a.cancel();closing=false}).catch(()=>{wipe.className='wipe';closing=false})};
 /* a link like #watch-hanzo-tv-ad opens that project; the Back button closes it */
 const fromHash=()=>{const i=P.findIndex((_,k)=>'#'+slug(k)===location.hash);if(i>=0){if(!modal.classList.contains('on'))open(i,true)}else close(true)};
 addEventListener('popstate',fromHash);fromHash();
