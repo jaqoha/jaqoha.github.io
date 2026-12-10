@@ -194,6 +194,8 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 .card:hover .frame{box-shadow:var(--lift)}
 .media{background:var(--raised) center/cover no-repeat;transform:scale(1.02);transition:transform .9s var(--ease),background .7s}
 .card:hover .media{transform:scale(1.05);background-color:#1d1d1d}
+.media.real{display:grid;align-content:end;padding:14px;font:800 clamp(20px,2.4vw,34px)/1 var(--sans);letter-spacing:-.045em;text-wrap:balance}
+.media.real small{display:block;margin-bottom:8px;font:500 var(--t-micro)/1.3 var(--sans);letter-spacing:0;color:var(--mute)}
 .cap{display:flex;justify-content:space-between;gap:12px;padding:12px 2px 0;font-size:var(--t-small)}
 .cap b{font-weight:500}.cap span{color:var(--mute);text-align:right}
 @media(max-width:560px){.grid{columns:2;column-gap:10px}.card{margin-bottom:18px}.cap{flex-direction:column;gap:0;font-size:13px}.cap span{text-align:left}}
@@ -203,7 +205,7 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
     <h2 class="disp grain-md" id="workTitle">Wo<span class="red">r</span>k</h2>
     <div class="tabs" id="tabs" role="group" aria-label="Filter work"></div>
   </div>
-  <p class="note">The first video is live. The rest are placeholders until the real work is picked.</p>
+  <p class="note">Six projects are live. The empty cards are placeholders until the rest is picked.</p>
   <div class="grid" id="grid"></div>
 </section>
 
@@ -241,15 +243,17 @@ body.locked{overflow:hidden}
 .modal.on{display:grid;animation:fade .4s var(--ease)}
 .mbox{width:min(1100px,100%);display:grid;gap:16px}
 .mvid iframe{width:100%;height:100%;border:0;border-radius:inherit}
-.mvid{overflow:hidden;border-radius:var(--r-media);background:var(--raised);display:grid;place-items:center;color:var(--mute);font-size:var(--t-small);max-height:70vh;margin:0 auto;width:100%}
+.mvid{overflow:hidden;border-radius:var(--r-media);background:var(--raised);display:grid;place-items:center;color:var(--mute);font-size:var(--t-small);max-height:76vh;margin:0 auto;width:100%}
 .mtop{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .mtop h3{margin:0;font-size:var(--t-lead)}
 .mtop p{margin:4px 0 0;color:var(--mute)}
+.mtop p.credit{color:var(--white)}
+.mtop p:empty{display:none}
 </style>
 <div class="wipe" id="wipe" aria-hidden="true"><h3 class="disp grain-md" id="wipeT"></h3></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT">
   <div class="mbox">
-    <div class="mtop"><div><h3 class="disp" id="mT"></h3><p id="mS"></p></div><button class="btn mag" id="mClose"><span class="bi"><span class="roll" data-roll="Close"></span></span></button></div>
+    <div class="mtop"><div><h3 class="disp" id="mT"></h3><p id="mS"></p><p class="credit" id="mC"></p></div><button class="btn mag" id="mClose"><span class="bi"><span class="roll" data-roll="Close"></span></span></button></div>
     <div class="mvid" id="mV">Video plays here</div>
   </div>
 </div>
@@ -268,21 +272,24 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const roll=el=>{const t=el.dataset.roll;(el.closest('a,button')||el).setAttribute('aria-label',t==='J.V.'?'Jaqoha, back to top':t);el.innerHTML=[...t].map((c,i)=>`<span class="ch" aria-hidden="true" style="--i:${i}">${c===' '?'&nbsp;':c}</span>`).join('')};
 
 /* projects (placeholders until real media is picked) */
-const CATS=['All','Meta ads','Freelance','Personal','Graphic design'];
+const CATS=['All','Surf Inn','Freelance','Personal','Meta ads','Graphic design'];
 const P=[
  ['How is Lithuania so happy?','Personal','16:9','YouTube video on my channel','teTTLG7Ksi8'],
+ ['basedspace, explained','Freelance','1:1','Reel for basedcollective',,{ig:'DMvN3odyUzH',credit:'Filmed and edited by me'}],
+ ['Surf Social throwback','Surf Inn','4:3','Event recap for Surf Inn Klaipėda',,{ig:'Dbiz2RpCehh'}],
+ ['48h vibe hacking','Freelance','3:4','Event recap for basedcollective',,{ig:'DK2Ol9JIG8J',credit:'Edited by me'}],
+ ['Surf Social, June 20','Surf Inn','9:16','Event announcement for Surf Inn Klaipėda',,{ig:'DY7XaaACvNj'}],
+ ['New merch','Surf Inn','4:3','Animated merch drop for Surf Inn Klaipėda',,{ig:'DZzbM6wCKe1'}],
  ['Hanzo TV ad','Freelance','16:9','TV commercial edit'],
- ['Surf Social recap','Personal','9:16','Event recap for Surf Inn'],
  ['KNOCK drop','Meta ads','9:16','Paid social for a clothing brand'],
  ['Surf Social poster','Graphic design','4:5','Event poster'],
- ['basedcollective','Freelance','9:16','Short-form content'],
  ['Portugal surf edit','Personal','16:9','Travel and surf film'],
  ['Surf Inn ad','Meta ads','4:5','Event campaign'],
  ['Surf school poster','Graphic design','4:5','Season poster'],
  ['Surfskate Vilnius','Personal','9:16','Street edit'],
  ['Burger ad','Meta ads','9:16','Food spot for Reels']];
 const ratio=r=>r.replace(':',' / ');
-$('#grid').innerHTML=P.map((p,i)=>`<button class="card" data-i="${i}" data-cat="${p[1]}"><div class="frame"><div class="media" style="aspect-ratio:${ratio(p[2])}" ${p[4]?`data-yt="${p[4]}"`:''}></div></div><div class="cap"><b>${p[0]}</b><span>${p[1]}</span></div></button>`).join('');
+$('#grid').innerHTML=P.map((p,i)=>`<button class="card" data-i="${i}" data-cat="${p[1]}"><div class="frame"><div class="media${p[5]?' real':''}" style="aspect-ratio:${ratio(p[2])}" ${p[4]?`data-yt="${p[4]}"`:''}>${p[5]?`<span><small>${p[1]}</small>${p[0]}</span>`:''}</div></div><div class="cap"><b>${p[0]}</b><span>${p[1]}</span></div></button>`).join('');
 $('#tabs').innerHTML=CATS.map(c=>`<button class="btn quiet mag" data-c="${c}" aria-pressed="${c==='All'}"><span class="bi"><span class="roll" data-roll="${c}"></span></span></button>`).join('');
 $('#plane').innerHTML=Array.from({length:24},(_,i)=>`<button class="tile" tabindex="-1" data-i="${i%P.length}" data-t="${P[i%P.length][0]}"${P[i%P.length][4]?` style="background:#000 url(https://i.ytimg.com/vi/${P[i%P.length][4]}/hqdefault.jpg) center/cover"`:''}></button>`).join('');
 $$('[data-roll]').forEach(roll);
@@ -416,11 +423,14 @@ if(still){$('#plane').style.transform='rotateX(52deg) rotateZ(-14deg)'}else fram
 const wipe=$('#wipe'),modal=$('#modal');let last=null;
 const slug=i=>'watch-'+P[i][0].toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const lock=on=>{$('#main').inert=on;$('#nav').inert=on;document.body.classList.toggle('locked',on)};
-const show=()=>{modal.classList.add('on');lock(true);$('#mClose').focus()};
+const show=()=>{$('#ring').classList.remove('big');modal.classList.add('on');lock(true);$('#mClose').focus()};
 function open(i,fromUrl){if(closing)return;const p=P[i];last=document.activeElement;$('#wipeT').textContent=p[0];
-  $('#mT').textContent=p[0];$('#mS').textContent=p[3];
-  const v=$('#mV'),wide=p[2]==='16:9';v.style.aspectRatio=ratio(p[2]);v.style.width=wide?'100%':'auto';v.style.height=wide?'auto':'70vh';
-  v.innerHTML=p[4]?`<iframe src="https://www.youtube-nocookie.com/embed/${p[4]}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="${p[0]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`:'Video plays here';
+  $('#mT').textContent=p[0];$('#mS').textContent=p[3];$('#mC').textContent=(p[5]&&p[5].credit)||'';
+  const v=$('#mV'),[rw,rh]=p[2].split(':').map(Number),wide=rw>rh,ig=p[5]&&p[5].ig;
+  if(ig){/* Instagram's own player: fixed width, its header and footer add about 170px to the video's height */
+    const w=Math.min(420,innerWidth-32);v.style.aspectRatio='auto';v.style.width=w+'px';v.style.height=Math.round(w*rh/rw+170)+'px';v.style.background='#fff'}
+  else{v.style.background='';v.style.aspectRatio=ratio(p[2]);v.style.width=wide?'100%':'auto';v.style.height=wide?'auto':'70vh'}
+  v.innerHTML=ig?`<iframe src="https://www.instagram.com/p/${ig}/embed/" title="${p[0]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen scrolling="no"></iframe>`:p[4]?`<iframe src="https://www.youtube-nocookie.com/embed/${p[4]}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="${p[0]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`:'Video plays here';
   if(!fromUrl)history.pushState(null,'','#'+slug(i));
   if(still||fromUrl){show();return}
   wipe.className='wipe in';

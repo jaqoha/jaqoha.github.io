@@ -89,6 +89,12 @@ A light sweeps through the bio at one steady pace. Each word's place is set by t
 - Curly apostrophes in copy; `text-wrap: balance` on headings; brand names `translate="no"`.
 - The 3D wall only animates while on screen.
 
+## Work items
+
+- Each project: title, group (Surf Inn, Freelance, Personal, Meta ads, Graphic design), shape, one-line description, optional credit line (shown in white under the description in the player, e.g. "Filmed and edited by me").
+- Sources: YouTube id (plays in YouTube's player) or Instagram post id (plays in Instagram's own embed, which adds its header and footer). Own video files are preferred when available: clean player, real thumbnail, hover preview.
+- A project without a thumbnail shows a typographic card: group in small grey, title in Inter 800.
+
 ## Motion
 
 One page-load moment: the name rises letter by letter.
