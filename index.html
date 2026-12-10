@@ -178,12 +178,13 @@ nav.solid::before{opacity:0}
 .wall{position:relative;height:min(100vh,860px);min-height:520px;overflow:hidden;perspective:1400px;border-block:1px solid var(--line)}
 .wall::before,.wall::after{content:"";position:absolute;inset:0 0 auto;height:30%;z-index:3;pointer-events:none;background:linear-gradient(var(--black),transparent)}
 .wall::after{inset:auto 0 0;background:linear-gradient(transparent,var(--black))}
-.plane{position:absolute;left:50%;top:50%;width:2400px;margin-left:-1200px;margin-top:-650px;display:grid;grid-template-columns:repeat(6,1fr);gap:46px;transform-style:preserve-3d;will-change:transform}
-.tile{position:relative;aspect-ratio:4/3;border:1px solid #ffffff14;padding:0;border-radius:var(--r-media);cursor:pointer;background:var(--raised);box-shadow:var(--lift);transition:transform .7s var(--ease),background .7s,border-color .7s}
-.tile:nth-child(3n){aspect-ratio:3/4}.tile:nth-child(4n+1){aspect-ratio:16/10}
+/* wall: every tile has its piece's real shape (no crop, no bars), stacked in columns like the work grid */
+.plane{position:absolute;left:50%;top:50%;width:2400px;margin-left:-1200px;display:flex;align-items:flex-start;gap:46px;transform-style:preserve-3d;will-change:transform}
+.wcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:46px;transform-style:preserve-3d}
+.tile{position:relative;display:block;width:100%;border:1px solid #ffffff14;padding:0;border-radius:var(--r-media);cursor:pointer;background:var(--black) center/cover no-repeat;box-shadow:var(--lift);transition:transform .7s var(--ease),background .7s,border-color .7s}
 .tile::after{content:attr(data-t);position:absolute;left:12px;bottom:10px;font:500 13px var(--sans);color:var(--mute)}
-.tile:hover{transform:translateZ(70px);background:#222;border-color:#ffffff40}
-@media(max-width:700px){.plane{width:1500px;margin-left:-750px;margin-top:-420px;gap:26px}}
+.tile:hover{transform:translateZ(70px);border-color:#ffffff40}
+@media(max-width:700px){.plane{width:1500px;margin-left:-750px}.plane,.wcol{gap:26px}}
 </style>
 <section class="wall" id="wall" aria-hidden="true">
   <div class="plane" id="plane"></div>
@@ -322,11 +323,22 @@ const CATS=CATS0.filter(c=>c==='All'||P.some(p=>p[1]===c));
 const ratio=r=>r.replace(':',' / ');
 $('#grid').innerHTML=P.map((p,i)=>`<button class="card" data-i="${i}" data-cat="${p[1]}"><div class="frame"><div class="media${p[5]&&!p[5].poster?' real':''}" style="aspect-ratio:${ratio(p[2])}${p[5]&&p[5].poster?`;background-image:url(${p[5].poster})`:''}" ${p[4]?`data-yt="${p[4]}"`:''}>${p[5]&&!p[5].poster?`<span><small>${p[1]}</small>${p[0]}</span>`:''}</div>${p[5]&&p[5].slides?`<i class="multi" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="7" y="3" width="14" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7v11.5A2.5 2.5 0 0 0 6.5 21H17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></i>`:''}</div><div class="cap"><b>${p[0]}</b><span>${p[1]}</span></div></button>`).join('');
 $('#tabs').innerHTML=CATS.map(c=>`<button class="btn quiet mag" data-c="${c}" aria-pressed="${c==='All'}"><span class="bi"><span class="roll" data-roll="${c}"></span></span></button>`).join('');
-$('#plane').innerHTML=Array.from({length:24},(_,i)=>`<button class="tile" tabindex="-1" data-i="${i%P.length}" data-t="${P[i%P.length][0]}"${P[i%P.length][4]?` style="background:var(--black) url(https://i.ytimg.com/vi/${P[i%P.length][4]}/hqdefault.jpg) center/cover"`:P[i%P.length][5]&&P[i%P.length][5].poster?` style="background:var(--black) url(${P[i%P.length][5].poster}) center/cover"`:''}></button>`).join('');
+/* wall tiles: only pieces with a picture, each at its real ratio, placed in the shortest column until the wall is filled */
+{const W=P.map((p,i)=>[p,i]).filter(([p])=>p[4]||(p[5]&&p[5].poster)),NC=6,h=Array(NC).fill(0),cols=Array.from({length:NC},()=>[]),last=[],used={},seen=[];
+ /* h counts column height in column widths; 4.5 fills the tilted view, like the old wall */
+ while(W.length&&Math.min(...h)<4.5){const c=h.indexOf(Math.min(...h)),near=[last[c-1],last[c+1],...(seen[c]||[]).slice(-3)];
+  /* least-used piece that is not among the last three in this column or the newest beside it */
+  const pick=W.filter(w=>!near.includes(w[1])),[p,i]=(pick.length?pick:W).reduce((a,w)=>(used[w[1]]||0)<(used[a[1]]||0)?w:a);used[i]=(used[i]||0)+1;last[c]=i;(seen[c]=seen[c]||[]).push(i);
+  const[rw,rh]=p[2].split(':').map(Number);
+  const img=p[4]?`https://i.ytimg.com/vi/${p[4]}/hqdefault.jpg`:p[5].poster;
+  cols[c].push(`<button class="tile" tabindex="-1" data-i="${i}" data-t="${p[0]}"${p[4]?` data-yt="${p[4]}"`:''} style="aspect-ratio:${rw} / ${rh};background-image:url(${img})"></button>`);h[c]+=rh/rw+.13}
+ $('#plane').innerHTML=cols.map(c=>`<div class="wcol">${c.join('')}</div>`).join('');
+ const ph=()=>{const pl=$('#plane');pl.style.marginTop=-Math.min(...[...pl.children].map(c=>c.offsetHeight))/2+'px'}/* centred on the shortest column, so no column end shows */;ph();addEventListener('resize',ph)}
 $$('[data-roll]').forEach(roll);
 
 /* YouTube thumbnails: use the biggest size that exists (missing sizes come back as a 120px grey image) */
 const thumb=(id,cb)=>{const sizes=['maxresdefault','sddefault','hqdefault'];const tryOne=i=>{const im=new Image();im.onload=()=>im.naturalWidth>120||i===sizes.length-1?cb(im.src,sizes[i]):tryOne(i+1);im.onerror=()=>i<sizes.length-1&&tryOne(i+1);im.src=`https://i.ytimg.com/vi/${id}/${sizes[i]}.jpg`};tryOne(0)};
+$$('.tile[data-yt]').forEach(m=>thumb(m.dataset.yt,src=>{m.style.backgroundImage=`url(${src})`}));
 $$('.media[data-yt]').forEach(m=>thumb(m.dataset.yt,(src,size)=>{m.style.backgroundImage=`url(${src})`;if(size!=='maxresdefault')m.style.backgroundSize='100% auto'}));
 
 /* work grid: columns that start on the same line, filled in list order (each card goes to the shortest column) */
