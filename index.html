@@ -468,7 +468,7 @@ const show=()=>{$('#ring').classList.remove('big');modal.classList.add('on');loc
 /* carousel player: swipe, drag, arrows, dots, keyboard */
 const chev=d=>`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="${d?'M9 5l7 7-7 7':'M15 5l-7 7 7 7'}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function carousel(p){const n=p[5].slides.length;return `<div class="car" role="group" aria-roledescription="carousel" aria-label="${p[0]}">
-  <div class="track" tabindex="0" aria-live="polite">${p[5].slides.map((s,k)=>`<img src="${s}" alt="${p[0]}, slide ${k+1} of ${n}" draggable="false"${k?' loading="lazy"':''}>`).join('')}</div>
+  <div class="track" tabindex="0" aria-live="polite">${p[5].slides.map((s,k)=>`<img src="${s}" alt="${p[0]}, slide ${k+1} of ${n}" draggable="false" decoding="async">`).join('')}</div>
   <button class="cnav prev" aria-label="Previous slide" hidden><span>${chev(0)}</span></button><button class="cnav next" aria-label="Next slide"><span>${chev(1)}</span></button>
   <div class="dots" aria-hidden="true">${p[5].slides.map((_,k)=>`<i${k?'':' class="on"'}></i>`).join('')}</div></div>`}
 let carGo=null;
