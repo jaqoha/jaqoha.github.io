@@ -253,6 +253,21 @@ body.locked{overflow:hidden}
 .modal.on{display:grid;animation:fade .4s var(--ease)}
 .mbox{width:min(1100px,100%);display:grid;gap:16px}
 .mvid iframe{width:100%;height:100%;border:0;border-radius:inherit}
+.multi{position:absolute;top:10px;right:10px;z-index:2;color:#edeae4;filter:drop-shadow(0 1px 3px #0009);pointer-events:none;line-height:0}
+/* carousel (Instagram-style): slides sit edge to edge, so designs that run across slides stay seamless */
+.car{position:relative;width:100%;height:100%;border-radius:inherit}
+.track{display:flex;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:inherit;cursor:grab;touch-action:pan-x pinch-zoom}
+.track::-webkit-scrollbar{display:none}
+.track.drag{scroll-snap-type:none;cursor:grabbing}
+.track img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always;display:block;user-select:none;-webkit-user-drag:none}
+.cnav{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;transition:opacity .3s}
+.cnav span{width:30px;height:30px;border-radius:50%;background:#edeae4e6;color:#0b0a09;display:grid;place-items:center;box-shadow:0 2px 8px #0005}
+.cnav[hidden]{display:grid;opacity:0;pointer-events:none}
+.cnav.prev{left:6px}.cnav.next{right:6px}
+.dots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.dots i{width:6px;height:6px;border-radius:50%;background:#edeae4;opacity:.45;box-shadow:0 0 4px #0006;transition:opacity .3s}
+.dots i.on{opacity:1}
+@media(hover:none){.cnav{opacity:.85}}
 .mvid video{width:100%;height:100%;display:block;background:var(--black);object-fit:contain}
 .mvid{overflow:hidden;border-radius:var(--r-media);background:var(--raised);display:grid;place-items:center;color:var(--mute);font-size:var(--t-small);max-height:76vh;margin:0 auto;width:100%}
 .mtop{display:flex;justify-content:space-between;align-items:center;gap:16px}
@@ -293,6 +308,7 @@ const ALL=[
  ['New merch','Surf Inn','4:3','Animated merch drop for Surf Inn Klaipėda',,{ig:'DZzbM6wCKe1'}],
  ['Hanzo TV ad','Freelance','16:9','TV commercial for Hanzo, aired on TV3',,{file:'media/hanzo-tv-ad.mp4',poster:'media/hanzo-tv-ad.jpg',credit:'Edited and narrated by me'}],
  ['KNOCK Black Friday','Meta ads','9:16','Black Friday sale video for KNOCK clothing',,{file:'media/knock-black-friday.mp4',poster:'media/knock-black-friday.jpg',credit:'Edited by me'}],
+ ['Surf Inn logo','Graphic design','4:5','Logo and brand identity for Surf Inn Klaipėda',,{slides:['media/surf-inn-logo-1.jpg','media/surf-inn-logo-2.jpg','media/surf-inn-logo-3.jpg','media/surf-inn-logo-4.jpg'],poster:'media/surf-inn-logo-1.jpg'}],
  ['Surf Social poster','Graphic design','4:5','Event poster'],
  ['Portugal surf edit','Personal','16:9','Travel and surf film'],
  ['Surf Inn ad','Meta ads','4:5','Event campaign'],
@@ -302,7 +318,7 @@ const ALL=[
 const P=ALL.filter(p=>p[4]||p[5]);
 const CATS=CATS0.filter(c=>c==='All'||P.some(p=>p[1]===c));
 const ratio=r=>r.replace(':',' / ');
-$('#grid').innerHTML=P.map((p,i)=>`<button class="card" data-i="${i}" data-cat="${p[1]}"><div class="frame"><div class="media${p[5]&&!p[5].poster?' real':''}" style="aspect-ratio:${ratio(p[2])}${p[5]&&p[5].poster?`;background-image:url(${p[5].poster})`:''}" ${p[4]?`data-yt="${p[4]}"`:''}>${p[5]&&!p[5].poster?`<span><small>${p[1]}</small>${p[0]}</span>`:''}</div></div><div class="cap"><b>${p[0]}</b><span>${p[1]}</span></div></button>`).join('');
+$('#grid').innerHTML=P.map((p,i)=>`<button class="card" data-i="${i}" data-cat="${p[1]}"><div class="frame"><div class="media${p[5]&&!p[5].poster?' real':''}" style="aspect-ratio:${ratio(p[2])}${p[5]&&p[5].poster?`;background-image:url(${p[5].poster})`:''}" ${p[4]?`data-yt="${p[4]}"`:''}>${p[5]&&!p[5].poster?`<span><small>${p[1]}</small>${p[0]}</span>`:''}</div>${p[5]&&p[5].slides?`<i class="multi" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="7" y="3" width="14" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7v11.5A2.5 2.5 0 0 0 6.5 21H17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></i>`:''}</div><div class="cap"><b>${p[0]}</b><span>${p[1]}</span></div></button>`).join('');
 $('#tabs').innerHTML=CATS.map(c=>`<button class="btn quiet mag" data-c="${c}" aria-pressed="${c==='All'}"><span class="bi"><span class="roll" data-roll="${c}"></span></span></button>`).join('');
 $('#plane').innerHTML=Array.from({length:24},(_,i)=>`<button class="tile" tabindex="-1" data-i="${i%P.length}" data-t="${P[i%P.length][0]}"${P[i%P.length][4]?` style="background:var(--black) url(https://i.ytimg.com/vi/${P[i%P.length][4]}/hqdefault.jpg) center/cover"`:P[i%P.length][5]&&P[i%P.length][5].poster?` style="background:var(--black) url(${P[i%P.length][5].poster}) center/cover"`:''}></button>`).join('');
 $$('[data-roll]').forEach(roll);
@@ -429,10 +445,10 @@ cards.forEach(c=>{c.k.addEventListener('pointermove',e=>{if(e.pointerType!=='mou
   c.k.addEventListener('pointerdown',()=>{c.ts=.985});c.k.addEventListener('pointerup',()=>{c.ts=1})});
 
 /* cursor */
-const cur=$('#cur'),ring=$('#ring');let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
+const cur=$('#cur'),ring=$('#ring'),ringT=ring.querySelector('b');let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
 if(fine&&!still){document.body.classList.add('cc');
   addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;const tg=e.target instanceof Element?e.target:null;
-    const onWork=tg&&tg.closest('.card,.tile');ring.classList.toggle('big',!!onWork);ring.classList.toggle('hide',!onWork&&!!(tg&&tg.closest('.btn,a')))})}
+    const onWork=tg&&tg.closest('.card,.tile');ring.classList.toggle('big',!!onWork);if(onWork){const it=P[onWork.dataset.i];ringT.textContent=it&&it[5]&&it[5].slides?'View':'Watch'}ring.classList.toggle('hide',!onWork&&!!(tg&&tg.closest('.btn,a')))})}
 
 function frame(){
   t+=.016;
@@ -449,13 +465,35 @@ const wipe=$('#wipe'),modal=$('#modal');let last=null;
 const slug=i=>'watch-'+P[i][0].toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const lock=on=>{$('#main').inert=on;$('#nav').inert=on;document.body.classList.toggle('locked',on)};
 const show=()=>{$('#ring').classList.remove('big');modal.classList.add('on');lock(true);$('#mClose').focus()};
+/* carousel player: swipe, drag, arrows, dots, keyboard */
+const chev=d=>`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="${d?'M9 5l7 7-7 7':'M15 5l-7 7 7 7'}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function carousel(p){const n=p[5].slides.length;return `<div class="car" role="group" aria-roledescription="carousel" aria-label="${p[0]}">
+  <div class="track" tabindex="0" aria-live="polite">${p[5].slides.map((s,k)=>`<img src="${s}" alt="${p[0]}, slide ${k+1} of ${n}" draggable="false"${k?' loading="lazy"':''}>`).join('')}</div>
+  <button class="cnav prev" aria-label="Previous slide" hidden><span>${chev(0)}</span></button><button class="cnav next" aria-label="Next slide"><span>${chev(1)}</span></button>
+  <div class="dots" aria-hidden="true">${p[5].slides.map((_,k)=>`<i${k?'':' class="on"'}></i>`).join('')}</div></div>`}
+let carGo=null;
+function wireCarousel(c){const tr=c.querySelector('.track'),dots=[...c.querySelectorAll('.dots i')],pv=c.querySelector('.prev'),nx=c.querySelector('.next'),n=dots.length;
+  let cur=0;const idx=()=>tr.clientWidth?Math.round(tr.scrollLeft/tr.clientWidth):cur;
+  const go=k=>{k=Math.max(0,Math.min(n-1,k));tr.scrollTo({left:k*tr.clientWidth,behavior:still?'auto':'smooth'})};
+  const sync=()=>{const k=cur=idx();dots.forEach((d,j)=>d.classList.toggle('on',j===k));pv.hidden=k===0;nx.hidden=k===n-1};
+  tr.addEventListener('scroll',sync,{passive:true});pv.onclick=()=>go(idx()-1);nx.onclick=()=>go(idx()+1);carGo=d=>go(idx()+d);
+  /* mouse drag, like swiping on a phone */
+  let x0=0,s0=0,dn=false,moved=false;
+  tr.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;dn=true;moved=false;x0=e.clientX;s0=tr.scrollLeft;tr.classList.add('drag');tr.setPointerCapture(e.pointerId)});
+  tr.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-x0;if(Math.abs(dx)>3)moved=true;tr.scrollLeft=s0-dx});
+  const up=e=>{if(!dn)return;dn=false;const dx=e.clientX-x0,w=tr.clientWidth,from=Math.round(s0/w);tr.classList.remove('drag');
+    go(Math.abs(dx)>w*.12?from+(dx<0?1:-1):from)};
+  tr.addEventListener('pointerup',up);tr.addEventListener('pointercancel',up);sync();
+  new ResizeObserver(()=>{if(tr.clientWidth)tr.scrollLeft=cur*tr.clientWidth}).observe(tr)}
 function open(i,fromUrl){if(closing)return;const p=P[i];last=document.activeElement;$('#wipeT').textContent=p[0];
   $('#mT').textContent=p[0];$('#mS').textContent=p[3];$('#mC').textContent=(p[5]&&p[5].credit)||'';
-  const v=$('#mV'),[rw,rh]=p[2].split(':').map(Number),wide=rw>rh,ig=p[5]&&p[5].ig,file=p[5]&&p[5].file;
+  const v=$('#mV'),[rw,rh]=p[2].split(':').map(Number),wide=rw>rh,ig=p[5]&&p[5].ig,file=p[5]&&p[5].file,sl=p[5]&&p[5].slides;
   if(ig){/* Instagram's own player: fixed width, its header and footer add about 170px to the video's height */
     const w=Math.min(420,innerWidth-32);v.style.aspectRatio='auto';v.style.width=w+'px';v.style.height=Math.round(w*rh/rw+170)+'px';v.style.background='#fff'}
+  else if(sl){v.style.background='';v.style.aspectRatio=ratio(p[2]);v.style.width=`min(100%, calc(70vh * ${rw} / ${rh}))`;v.style.height='auto'}
   else{v.style.background='';v.style.aspectRatio=ratio(p[2]);v.style.width=wide?'100%':'auto';v.style.height=wide?'auto':'70vh'}
-  v.innerHTML=file?`<video src="${file}" poster="${p[5].poster||''}" controls autoplay playsinline preload="auto" aria-label="${p[0]}"></video>`:ig?`<iframe src="https://www.instagram.com/p/${ig}/embed/" title="${p[0]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen scrolling="no"></iframe>`:p[4]?`<iframe src="https://www.youtube-nocookie.com/embed/${p[4]}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="${p[0]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`:'Video plays here';
+  v.innerHTML=sl?carousel(p):file?`<video src="${file}" poster="${p[5].poster||''}" controls autoplay playsinline preload="auto" aria-label="${p[0]}"></video>`:ig?`<iframe src="https://www.instagram.com/p/${ig}/embed/" title="${p[0]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen scrolling="no"></iframe>`:p[4]?`<iframe src="https://www.youtube-nocookie.com/embed/${p[4]}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="${p[0]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`:'Video plays here';
+  if(sl)wireCarousel(v.querySelector('.car'));
   if(!fromUrl)history.pushState(null,'','#'+slug(i));
   if(still||fromUrl){show();return}
   wipe.className='wipe in';
@@ -465,7 +503,7 @@ function open(i,fromUrl){if(closing)return;const p=P[i];last=document.activeElem
 let closing=false;
 const close=fromUrl=>{if(!modal.classList.contains('on')||closing)return;
   if(!fromUrl&&location.hash.startsWith('#watch-'))history.replaceState(null,'',location.pathname+location.search);
-  const end=()=>{modal.classList.remove('on');lock(false);$('#mV').innerHTML='';if(last&&last.isConnected)last.focus()};
+  const end=()=>{modal.classList.remove('on');lock(false);$('#mV').innerHTML='';carGo=null;if(last&&last.isConnected)last.focus()};
   if(still||!wipe.animate){end();return}
   closing=true;wipe.className='wipe closing';const ez='cubic-bezier(.22,1,.36,1)';
   wipe.animate([{transform:'translateY(-100%)',borderRadius:'0 0 40% 40%/0 0 12% 12%'},{transform:'none',borderRadius:'0'}],{duration:650,easing:ez,fill:'forwards'}).finished.then(a=>{
@@ -479,7 +517,7 @@ $('#grid').addEventListener('click',e=>{const k=e.target.closest('.card');if(k)o
 $('#plane').addEventListener('click',e=>{const k=e.target.closest('.tile');if(k)open(+k.dataset.i)});
 $('#mClose').addEventListener('click',()=>close());
 modal.addEventListener('click',e=>{if(e.target===modal)close()});
-addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+addEventListener('keydown',e=>{if(e.key==='Escape')close();else if(carGo&&modal.classList.contains('on')&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();carGo(e.key==='ArrowRight'?1:-1)}});
 }
 </script>
 </body>
