@@ -255,10 +255,12 @@ body.locked{overflow:hidden}
 .mvid iframe{width:100%;height:100%;border:0;border-radius:inherit}
 .multi{position:absolute;top:10px;right:10px;z-index:2;color:#edeae4;filter:drop-shadow(0 1px 3px #0009);pointer-events:none;line-height:0}
 /* carousel (Instagram-style): slides sit edge to edge, so designs that run across slides stay seamless */
-.car{position:relative;width:100%;height:100%;border-radius:inherit}
+.car{position:absolute;inset:0;border-radius:inherit}
 .track{display:flex;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:inherit;cursor:grab;touch-action:pan-x pinch-zoom}
 .track::-webkit-scrollbar{display:none}
 .track.drag{scroll-snap-type:none;cursor:grabbing}
+/* fit: slides of different shapes show whole, never cropped */
+.car.fit .track{background:var(--black)}.car.fit .track img{object-fit:contain}
 .track img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always;display:block;user-select:none;-webkit-user-drag:none}
 .cnav{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;transition:opacity .3s}
 .cnav span{width:30px;height:30px;border-radius:50%;background:#edeae4e6;color:#0b0a09;display:grid;place-items:center;box-shadow:0 2px 8px #0005}
@@ -269,7 +271,7 @@ body.locked{overflow:hidden}
 .dots i.on{opacity:1}
 @media(hover:none){.cnav{opacity:.85}}
 .mvid video{width:100%;height:100%;display:block;background:var(--black);object-fit:contain}
-.mvid{overflow:hidden;border-radius:var(--r-media);background:var(--raised);display:grid;place-items:center;color:var(--mute);font-size:var(--t-small);max-height:76vh;margin:0 auto;width:100%}
+.mvid{position:relative;overflow:hidden;border-radius:var(--r-media);background:var(--raised);display:grid;place-items:center;color:var(--mute);font-size:var(--t-small);max-height:76vh;margin:0 auto;width:100%}
 .mtop{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .mtop h3{margin:0;font-size:var(--t-lead)}
 .mtop p{margin:4px 0 0;color:var(--mute)}
@@ -309,7 +311,7 @@ const ALL=[
  ['Hanzo TV ad','Freelance','16:9','TV commercial for Hanzo, aired on TV3',,{file:'media/hanzo-tv-ad.mp4',poster:'media/hanzo-tv-ad.jpg',credit:'Edited and narrated by me'}],
  ['KNOCK Black Friday','Meta ads','9:16','Black Friday sale video for KNOCK clothing',,{file:'media/knock-black-friday.mp4',poster:'media/knock-black-friday.jpg',credit:'Edited by me'}],
  ['Surf Inn logo','Graphic design','4:5','Logo and brand identity for Surf Inn Klaipėda',,{slides:['media/surf-inn-logo-1.jpg','media/surf-inn-logo-2.jpg','media/surf-inn-logo-3.jpg','media/surf-inn-logo-4.jpg'],poster:'media/surf-inn-logo-1.jpg'}],
- ['Surf Social poster','Graphic design','4:5','Event poster'],
+ ['Surf Social, June 20 graphics','Graphic design','4:5','Poster, DJ announcement and Facebook cover for Surf Inn Klaipėda’s Surf Social',,{slides:['media/surf-social-june-20-poster-1.jpg','media/surf-social-june-20-poster-2.jpg','media/surf-social-june-20-poster-3.jpg'],poster:'media/surf-social-june-20-poster-1.jpg',fit:1}],
  ['Portugal surf edit','Personal','16:9','Travel and surf film'],
  ['Surf Inn ad','Meta ads','4:5','Event campaign'],
  ['Surf school poster','Graphic design','4:5','Season poster'],
@@ -467,7 +469,7 @@ const lock=on=>{$('#main').inert=on;$('#nav').inert=on;document.body.classList.t
 const show=()=>{$('#ring').classList.remove('big');modal.classList.add('on');lock(true);$('#mClose').focus()};
 /* carousel player: swipe, drag, arrows, dots, keyboard */
 const chev=d=>`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="${d?'M9 5l7 7-7 7':'M15 5l-7 7 7 7'}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-function carousel(p){const n=p[5].slides.length;return `<div class="car" role="group" aria-roledescription="carousel" aria-label="${p[0]}">
+function carousel(p){const n=p[5].slides.length;return `<div class="car${p[5].fit?' fit':''}" role="group" aria-roledescription="carousel" aria-label="${p[0]}">
   <div class="track" tabindex="0" aria-live="polite">${p[5].slides.map((s,k)=>`<img src="${s}" alt="${p[0]}, slide ${k+1} of ${n}" draggable="false" decoding="async">`).join('')}</div>
   <button class="cnav prev" aria-label="Previous slide" hidden><span>${chev(0)}</span></button><button class="cnav next" aria-label="Next slide"><span>${chev(1)}</span></button>
   <div class="dots" aria-hidden="true">${p[5].slides.map((_,k)=>`<i${k?'':' class="on"'}></i>`).join('')}</div></div>`}
