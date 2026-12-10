@@ -531,11 +531,11 @@ function wireCarousel(c){const tr=c.querySelector('.track'),dots=[...c.querySele
   new ResizeObserver(()=>{if(tr.clientWidth)tr.scrollLeft=cur*tr.clientWidth}).observe(tr)}
 function open(i,fromUrl){if(closing)return;const p=P[i];last=document.activeElement;$('#wipeT').textContent=p[0];
   $('#mT').textContent=p[0];$('#mS').textContent=p[3];$('#mC').textContent=(p[5]&&p[5].credit)||'';
-  const v=$('#mV'),[rw,rh]=p[2].split(':').map(Number),wide=rw>rh,ig=p[5]&&p[5].ig,file=p[5]&&p[5].file,sl=p[5]&&p[5].slides;
+  const v=$('#mV'),[rw,rh]=p[2].split(':').map(Number),ig=p[5]&&p[5].ig,file=p[5]&&p[5].file,sl=p[5]&&p[5].slides;
   if(ig){/* Instagram's own player: fixed width, its header and footer add about 170px to the video's height */
     const w=Math.min(420,innerWidth-32);v.style.aspectRatio='auto';v.style.width=w+'px';v.style.height=Math.round(w*rh/rw+170)+'px';v.style.background='#fff'}
-  else if(sl){v.style.background='';v.style.aspectRatio=ratio(p[2]);v.style.width=`min(100%, calc(70vh * ${rw} / ${rh}))`;v.style.height='auto'}
-  else{v.style.background='';v.style.aspectRatio=ratio(p[2]);v.style.width=wide?'100%':'auto';v.style.height=wide?'auto':'70vh'}
+  /* every other player box is exactly the piece's shape, as big as fits, so the video and its line never sit on black bars */
+  else{v.style.background='';v.style.aspectRatio=ratio(p[2]);v.style.width=`min(100%, calc(70vh * ${rw} / ${rh}))`;v.style.height='auto'}
   v.innerHTML=sl?carousel(p):file?player(file,p[5].poster,p[0]):ig?`<iframe src="https://www.instagram.com/p/${ig}/embed/" title="${p[0]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen scrolling="no"></iframe>`:p[4]?`<iframe src="https://www.youtube-nocookie.com/embed/${p[4]}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="${p[0]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`:'Video plays here';
   if(sl)wireCarousel(v.querySelector('.car'));if(file)wirePlayer(v.querySelector('.vp'));
   if(!fromUrl)history.pushState(null,'','#'+slug(i));
