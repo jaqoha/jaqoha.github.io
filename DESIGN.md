@@ -75,6 +75,10 @@ Page side padding: max(4vw, 16px). Content width: 1400px. Section spacing: clamp
 - Desktop without WebGL2: the lighter CSS-mask liquid in `index.html` (`Liquid`).
 - Phones and touch screens: neither is loaded. `fluid.js` is only requested when the device has a fine pointer and reduced motion is off.
 
+## Bio reveal
+
+A light sweeps through the bio at one steady pace. Each word's place is set by the letters before it, the sweep has a soft edge a few words wide, and it moves at a constant speed toward the scroll position (never faster), so it looks the same however you scroll. It starts when the paragraph's top passes 62% of the screen and is complete at 24%.
+
 ## Motion
 
 One page-load moment: the name rises letter by letter.
