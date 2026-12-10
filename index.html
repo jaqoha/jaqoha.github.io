@@ -85,7 +85,7 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 
 <style>
 .hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;display:grid;align-items:end}
-.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0009 0%,transparent 28%,transparent 46%,#000f 100%)}
 .hcap{position:relative;z-index:3;padding:0 var(--side) clamp(36px,6vh,64px)}
 .name{font-size:var(--t-name);margin:0 0 clamp(8px,1.6vh,20px) -.04em;display:flex;line-height:.9;padding:.04em 0 .08em;overflow:hidden}
@@ -114,7 +114,7 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
 @media(max-width:600px){.hmeta{text-align:left}}
 </style>
 <header class="hero" id="top">
-  <canvas id="sea" aria-hidden="true"></canvas>
+  <video id="reel" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
   <div class="hcap">
     <h1 class="name disp grain" id="name" aria-label="Jaqoha"><span aria-hidden="true">J</span><span aria-hidden="true" style="animation-delay:.07s">A</span><span aria-hidden="true" style="animation-delay:.14s">Q</span><span aria-hidden="true" style="animation-delay:.21s">O</span><span aria-hidden="true" style="animation-delay:.28s">H</span><span aria-hidden="true" style="animation-delay:.35s">A</span><span class="nfill" aria-hidden="true"><span>J</span><span>A</span><span>Q</span><span>O</span><span>H</span><span>A</span></span></h1>
     <div class="hrow">
@@ -276,22 +276,12 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   $$('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   $$('.card').forEach(k=>{const show=c==='All'||k.dataset.cat===c;k.classList.toggle('hide',!show);k.classList.remove('pop');if(show&&!still){void k.offsetWidth;k.classList.add('pop')}})});
 
-/* hero placeholder footage: black and white sea */
-const cv=$('#sea'),cx=cv.getContext('2d');let W=0,H=0,t=0;
-const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};
-function draw(){
-  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#262626');g.addColorStop(.45,'#949494');g.addColorStop(.5,'#c9c9c9');g.addColorStop(1,'#0e0e0e');
-  cx.fillStyle=g;cx.fillRect(0,0,W,H);const hz=H*.48;
-  for(let i=0;i<38;i++){const p=i/38,y=hz+Math.pow(p,1.6)*H*.6,amp=2+p*22,len=120+p*380;
-    cx.beginPath();for(let x=-20;x<=W+20;x+=10){const yy=y+Math.sin(x/len*6.28+t*(.6+p)+i)*amp;x<0?cx.moveTo(x,yy):cx.lineTo(x,yy)}
-    cx.strokeStyle=`rgba(255,255,255,${.06+p*.18})`;cx.lineWidth=.6+p*2.4;cx.stroke()}
-  const sx=W*.62+Math.sin(t*.4)*W*.05,sy=hz+H*.16+Math.sin(t*1.3)*8;
-  cx.fillStyle='#080808';cx.beginPath();cx.ellipse(sx,sy,46,5,-.08,0,6.28);cx.fill();
-  cx.beginPath();cx.ellipse(sx-4,sy-22,5,18,.25,0,6.28);cx.fill();cx.beginPath();cx.arc(sx-9,sy-44,6,0,6.28);cx.fill();
-  cx.lineWidth=3;cx.strokeStyle='#080808';cx.beginPath();cx.moveTo(sx-6,sy-30);cx.lineTo(sx+22,sy-34);cx.moveTo(sx-6,sy-30);cx.lineTo(sx-30,sy-20);cx.stroke();
-  for(let i=0;i<W*H/900;i++){cx.fillStyle=Math.random()<.5?'rgba(0,0,0,.18)':'rgba(255,255,255,.1)';cx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2)}
-}
-const seaRO=new ResizeObserver(()=>{size();draw()});seaRO.observe(cv);
+/* hero footage: a lighter vertical cut on phones, the wide one on computers; plays only while on screen */
+let t=0;
+{const v=$('#reel'),tall=matchMedia('(max-width:700px) and (orientation:portrait)').matches,base=tall?'media/hero-phone':'media/hero';
+ v.poster=base+'.jpg';
+ if(!still){v.src=base+'.mp4';v.autoplay=true;
+  const vio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)v.play().catch(()=>{});else v.pause()}),{threshold:.05});vio.observe(v)}}
 
 
 /* the intro is over when the last letter's animation ends (not after a fixed time: a slow load starts it late) */
@@ -383,7 +373,6 @@ if(fine&&!still){document.body.classList.add('cc');
 
 function frame(){
   t+=.016;
-  if(cv.getBoundingClientRect().bottom>0)draw();
   drift+=.0025;wx=lerp(wx,tx,.06);wy=lerp(wy,ty,.06);
   $('#plane').style.transform=`rotateX(${52-wy*8}deg) rotateZ(${-14+wx*6}deg) translate3d(${-wx*220+Math.sin(drift)*260}px,${-wy*160}px,0)`;
     cards.forEach(c=>{c.x=lerp(c.x,c.tx,.1);c.l=lerp(c.l,c.tl,.12);c.s=lerp(c.s,c.ts,.25);c.f.style.transform=`translateY(${c.l}px) rotateY(${c.x*14}deg) scale(${c.s})`});

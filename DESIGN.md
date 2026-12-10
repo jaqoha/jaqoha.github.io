@@ -84,5 +84,5 @@ Everything stops under `prefers-reduced-motion`.
 
 ## Imagery
 
-- Hero: one black-and-white surf edit, muted, looping, filling the screen (vertical crop on phones).
+- Hero: the surf edit, muted and looping, filling the screen. `media/hero.mp4` (1920x1080) on computers, `media/hero-phone.mp4` (720x1280, centre crop) on phones in portrait, each with a `.jpg` poster. It plays only while on screen; with reduced motion only the poster shows.
 - Work: real stills and short muted previews only. No stock photos, no icons, no emoji.
