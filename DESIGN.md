@@ -82,7 +82,7 @@ A light sweeps through the bio at one steady pace. Each word's place is set by t
 ## Checklist rules (Vercel Web Interface Guidelines)
 
 - Labels for links and buttons go on the `<a>`/`<button>` itself, never on an inner span.
-- The hero loop has a Pause/Play button (`#vbtn`).
+- The hero loop has a Pause/Play control (`#vbtn`): a tiny icon only, bottom-right corner of the hero, 60% opacity, no border or background.
 - While the player is open: page behind is `inert`, body scroll is locked, the URL is `#watch-<project>` and Back closes it.
 - Skip link first in the page; content sits in `<main id="main">`.
 - Safe-area insets on nav, sides, footer and player; `theme-color` black.
