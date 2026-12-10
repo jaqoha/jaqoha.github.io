@@ -92,7 +92,7 @@ A light sweeps through the bio at one steady pace. Each word's place is set by t
 ## Work items
 
 - Each project: title, group (Surf Inn, Freelance, Personal, Meta ads, Graphic design), shape, one-line description, optional credit line (shown in white under the description in the player, e.g. "Filmed and edited by me").
-- Sources: YouTube id (plays in YouTube's player) or Instagram post id (plays in Instagram's own embed, which adds its header and footer). Own video files are preferred when available: clean player, real thumbnail, hover preview.
+- Sources: own video file (`{file, poster}`: plays in the page's own player with controls and sound, poster is the card thumbnail; preferred: clean player, real thumbnail), YouTube id (YouTube's player) or Instagram post id (Instagram's own embed, which adds its header and footer). Files live in `media/`, H.264 mp4 with `faststart`.
 - A project without a thumbnail shows a typographic card: group in small grey, title in Inter 800.
 
 ## Motion

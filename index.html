@@ -205,7 +205,7 @@ nav.solid{background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:bl
     <h2 class="disp grain-md" id="workTitle">Wo<span class="red">r</span>k</h2>
     <div class="tabs" id="tabs" role="group" aria-label="Filter work"></div>
   </div>
-  <p class="note">Six projects are live. The empty cards are placeholders until the rest is picked.</p>
+  <p class="note">Seven projects are live. The empty cards are placeholders until the rest is picked.</p>
   <div class="grid" id="grid"></div>
 </section>
 
@@ -243,6 +243,7 @@ body.locked{overflow:hidden}
 .modal.on{display:grid;animation:fade .4s var(--ease)}
 .mbox{width:min(1100px,100%);display:grid;gap:16px}
 .mvid iframe{width:100%;height:100%;border:0;border-radius:inherit}
+.mvid video{width:100%;height:100%;display:block;background:#000;object-fit:contain}
 .mvid{overflow:hidden;border-radius:var(--r-media);background:var(--raised);display:grid;place-items:center;color:var(--mute);font-size:var(--t-small);max-height:76vh;margin:0 auto;width:100%}
 .mtop{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .mtop h3{margin:0;font-size:var(--t-lead)}
@@ -280,7 +281,7 @@ const P=[
  ['48h vibe hacking','Freelance','3:4','Event recap for basedcollective',,{ig:'DK2Ol9JIG8J',credit:'Edited by me'}],
  ['Surf Social, June 20','Surf Inn','9:16','Event announcement for Surf Inn Klaipėda',,{ig:'DY7XaaACvNj'}],
  ['New merch','Surf Inn','4:3','Animated merch drop for Surf Inn Klaipėda',,{ig:'DZzbM6wCKe1'}],
- ['Hanzo TV ad','Freelance','16:9','TV commercial edit'],
+ ['Hanzo TV ad','Freelance','16:9','TV commercial for Hanzo, aired on TV3',,{file:'media/hanzo-tv-ad.mp4',poster:'media/hanzo-tv-ad.jpg',credit:'Edited and narrated by me'}],
  ['KNOCK drop','Meta ads','9:16','Paid social for a clothing brand'],
  ['Surf Social poster','Graphic design','4:5','Event poster'],
  ['Portugal surf edit','Personal','16:9','Travel and surf film'],
@@ -289,9 +290,9 @@ const P=[
  ['Surfskate Vilnius','Personal','9:16','Street edit'],
  ['Burger ad','Meta ads','9:16','Food spot for Reels']];
 const ratio=r=>r.replace(':',' / ');
-$('#grid').innerHTML=P.map((p,i)=>`<button class="card" data-i="${i}" data-cat="${p[1]}"><div class="frame"><div class="media${p[5]?' real':''}" style="aspect-ratio:${ratio(p[2])}" ${p[4]?`data-yt="${p[4]}"`:''}>${p[5]?`<span><small>${p[1]}</small>${p[0]}</span>`:''}</div></div><div class="cap"><b>${p[0]}</b><span>${p[1]}</span></div></button>`).join('');
+$('#grid').innerHTML=P.map((p,i)=>`<button class="card" data-i="${i}" data-cat="${p[1]}"><div class="frame"><div class="media${p[5]&&!p[5].poster?' real':''}" style="aspect-ratio:${ratio(p[2])}${p[5]&&p[5].poster?`;background-image:url(${p[5].poster})`:''}" ${p[4]?`data-yt="${p[4]}"`:''}>${p[5]&&!p[5].poster?`<span><small>${p[1]}</small>${p[0]}</span>`:''}</div></div><div class="cap"><b>${p[0]}</b><span>${p[1]}</span></div></button>`).join('');
 $('#tabs').innerHTML=CATS.map(c=>`<button class="btn quiet mag" data-c="${c}" aria-pressed="${c==='All'}"><span class="bi"><span class="roll" data-roll="${c}"></span></span></button>`).join('');
-$('#plane').innerHTML=Array.from({length:24},(_,i)=>`<button class="tile" tabindex="-1" data-i="${i%P.length}" data-t="${P[i%P.length][0]}"${P[i%P.length][4]?` style="background:#000 url(https://i.ytimg.com/vi/${P[i%P.length][4]}/hqdefault.jpg) center/cover"`:''}></button>`).join('');
+$('#plane').innerHTML=Array.from({length:24},(_,i)=>`<button class="tile" tabindex="-1" data-i="${i%P.length}" data-t="${P[i%P.length][0]}"${P[i%P.length][4]?` style="background:#000 url(https://i.ytimg.com/vi/${P[i%P.length][4]}/hqdefault.jpg) center/cover"`:P[i%P.length][5]&&P[i%P.length][5].poster?` style="background:#000 url(${P[i%P.length][5].poster}) center/cover"`:''}></button>`).join('');
 $$('[data-roll]').forEach(roll);
 
 /* YouTube thumbnails: use the biggest size that exists (missing sizes come back as a 120px grey image) */
@@ -426,11 +427,11 @@ const lock=on=>{$('#main').inert=on;$('#nav').inert=on;document.body.classList.t
 const show=()=>{$('#ring').classList.remove('big');modal.classList.add('on');lock(true);$('#mClose').focus()};
 function open(i,fromUrl){if(closing)return;const p=P[i];last=document.activeElement;$('#wipeT').textContent=p[0];
   $('#mT').textContent=p[0];$('#mS').textContent=p[3];$('#mC').textContent=(p[5]&&p[5].credit)||'';
-  const v=$('#mV'),[rw,rh]=p[2].split(':').map(Number),wide=rw>rh,ig=p[5]&&p[5].ig;
+  const v=$('#mV'),[rw,rh]=p[2].split(':').map(Number),wide=rw>rh,ig=p[5]&&p[5].ig,file=p[5]&&p[5].file;
   if(ig){/* Instagram's own player: fixed width, its header and footer add about 170px to the video's height */
     const w=Math.min(420,innerWidth-32);v.style.aspectRatio='auto';v.style.width=w+'px';v.style.height=Math.round(w*rh/rw+170)+'px';v.style.background='#fff'}
   else{v.style.background='';v.style.aspectRatio=ratio(p[2]);v.style.width=wide?'100%':'auto';v.style.height=wide?'auto':'70vh'}
-  v.innerHTML=ig?`<iframe src="https://www.instagram.com/p/${ig}/embed/" title="${p[0]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen scrolling="no"></iframe>`:p[4]?`<iframe src="https://www.youtube-nocookie.com/embed/${p[4]}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="${p[0]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`:'Video plays here';
+  v.innerHTML=file?`<video src="${file}" poster="${p[5].poster||''}" controls autoplay playsinline preload="auto" aria-label="${p[0]}"></video>`:ig?`<iframe src="https://www.instagram.com/p/${ig}/embed/" title="${p[0]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen scrolling="no"></iframe>`:p[4]?`<iframe src="https://www.youtube-nocookie.com/embed/${p[4]}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="${p[0]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`:'Video plays here';
   if(!fromUrl)history.pushState(null,'','#'+slug(i));
   if(still||fromUrl){show();return}
   wipe.className='wipe in';
