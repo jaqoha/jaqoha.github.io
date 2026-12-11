@@ -315,6 +315,7 @@ const roll=el=>{const t=el.dataset.roll;(el.closest('a,button')||el).setAttribut
 const CATS0=['All','Surf Inn','Freelance','Personal','Meta ads','Graphic design'];
 const ALL=[
  ['How is Lithuania so happy?','Personal','16:9','YouTube video on my channel','teTTLG7Ksi8'],
+ ['Vilnius – Klaipėda, 400 km in 2 days','Personal','16:9','Bike trip across Lithuania, from my Instagram',,{file:'media/vilnius-klaipeda-400-km.mp4',poster:'media/vilnius-klaipeda-400-km.jpg'}],
  ['basedspace, explained','Freelance','3:4','Reel for basedcollective',,{file:'media/basedspace-explained.mp4',poster:'media/basedspace-explained.jpg',credit:'Filmed and edited by me'}],
  ['Surf Social recap','Meta ads','4:3','Meta ad for Surf Inn Klaipėda’s Surf Social. The event sold out.',,{file:'media/surf-social-recap.mp4',poster:'media/surf-social-recap.jpg',credit:'Partly filmed and edited by me'}],
  ['48h vibe hacking','Freelance','3:4','Event recap for basedcollective',,{file:'media/48h-vibe-hacking.mp4',poster:'media/48h-vibe-hacking.jpg',credit:'Edited by me'}],
@@ -499,7 +500,7 @@ if(still){$('#plane').style.transform='rotateX(52deg) rotateZ(-14deg)'}else fram
 
 /* the cut: red wipe, then the player */
 const wipe=$('#wipe'),modal=$('#modal');let last=null;
-const slug=i=>'watch-'+P[i][0].toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const slug=i=>'watch-'+P[i][0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');/* ė → e, so links stay readable */
 const lock=on=>{$('#main').inert=on;$('#nav').inert=on;document.body.classList.toggle('locked',on)};
 const show=()=>{$('#ring').classList.remove('big');modal.classList.add('on');lock(true);$('#mClose').focus()};
 /* own video player: pause button bottom-left, one long red line. Click the video or press Space to pause, drag the line to seek. */
