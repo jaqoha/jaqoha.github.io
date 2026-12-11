@@ -320,6 +320,7 @@ const ALL=[
  ['Surf Social recap','Meta ads','4:3','Meta ad for Surf Inn Klaipėda’s Surf Social. The event sold out.',,{file:'media/surf-social-recap.mp4',poster:'media/surf-social-recap.jpg',credit:'Partly filmed and edited by me'}],
  ['48h vibe hacking','Freelance','3:4','Event recap for basedcollective',,{file:'media/48h-vibe-hacking.mp4',poster:'media/48h-vibe-hacking.jpg',credit:'Edited by me'}],
  ['Surf Social, June 20','Meta ads','9:16','Meta ad for Surf Inn Klaipėda’s Surf Social. The event sold out.',,{file:'media/surf-social-june-20.mp4',poster:'media/surf-social-june-20.jpg',credit:'Filmed, edited and voiced by me'}],
+ ['Board Kids camp ad','Meta ads','9:16','Meta ad for Surf Inn’s Board Kids surf camp',,{file:'media/board-kids.mp4',poster:'media/board-kids.jpg'}],
  ['New merch','Surf Inn','71:54','Animated merch drop for Surf Inn Klaipėda',,{file:'media/new-merch.mp4',poster:'media/new-merch.jpg'}],
  ['Hanzo TV ad','Freelance','16:9','TV commercial for Hanzo, aired on TV3',,{file:'media/hanzo-tv-ad.mp4',poster:'media/hanzo-tv-ad.jpg',credit:'Edited and narrated by me'}],
  ['KNOCK Black Friday','Meta ads','9:16','Black Friday sale video for KNOCK clothing',,{file:'media/knock-black-friday.mp4',poster:'media/knock-black-friday.jpg',credit:'Edited by me'}],
@@ -367,12 +368,17 @@ function layoutGrid(){const g=$('#grid'),all=[...g.querySelectorAll('.card')].so
   vis.forEach(k=>cols[0].appendChild(k));const h=vis.map(k=>k.offsetHeight+parseFloat(getComputedStyle(k).marginBottom));
   /* start: first cards open the columns, the rest go to the shortest column */
   const at=vis.map((_,i)=>i<nc?i:-1),sum=Array(nc).fill(0);vis.forEach((_,i)=>{if(i<nc){sum[i]+=h[i];return}const c=sum.indexOf(Math.min(...sum));at[i]=c;sum[c]+=h[i]});
-  const spread=()=>Math.max(...sum)-Math.min(...sum);
-  /* improve: move one card or swap two (never the first row) while it evens out the column ends */
-  for(let pass=0,better=true;better&&pass<50;pass++){better=false;
-    for(let i=nc;i<vis.length;i++){
-      for(let c=0;c<nc;c++){if(c===at[i])continue;const s0=spread(),a=at[i];sum[a]-=h[i];sum[c]+=h[i];if(spread()<s0-1){at[i]=c;better=true}else{sum[c]-=h[i];sum[a]+=h[i]}}
-      for(let j=i+1;j<vis.length;j++){const a=at[i],b=at[j];if(a===b)continue;const s0=spread(),d=h[i]-h[j];sum[a]-=d;sum[b]+=d;if(spread()<s0-1){at[i]=b;at[j]=a;better=true}else{sum[a]+=d;sum[b]-=d}}}}
+  /* search for the arrangement whose column ends are closest together: try the tallest cards first and skip any branch
+     that can no longer beat the best found so far (capped at 300k steps, so it never stalls the page) */
+  const spread=v=>Math.max(...v)-Math.min(...v);let best=spread(sum),bestAt=at.slice();
+  const free=vis.map((_,i)=>i).filter(i=>i>=nc).sort((x,y)=>h[y]-h[x]),rest=[0];for(let k=free.length-1;k>=0;k--)rest[free.length-k]=rest[free.length-k-1]+h[free[k]];rest.reverse();
+  const cur=vis.map((_,i)=>i<nc?i:-1),cs=Array(nc).fill(0);for(let i=0;i<nc&&i<vis.length;i++)cs[i]=h[i];let steps=0;
+  (function go(k){if(++steps>3e5)return;const mx=Math.max(...cs),mn=Math.min(...cs);
+    if(k===free.length){if(mx-mn<best){best=mx-mn;bestAt=cur.slice()}return}
+    if(mx-mn-rest[k]>=best)return;
+    const it=free[k],tried=new Set();
+    for(const c of [...cs.keys()].sort((x,y)=>cs[x]-cs[y])){if(tried.has(cs[c]))continue;tried.add(cs[c]);cs[c]+=h[it];cur[it]=c;go(k+1);cs[c]-=h[it]}})(0);
+  at.splice(0,at.length,...bestAt);
   vis.forEach((k,i)=>cols[at[i]].appendChild(k))}
 layoutGrid();
 let rz,lw=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const w=$('#grid').clientWidth;if(w!==lw){lw=w;layoutGrid()}},150)});
