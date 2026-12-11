@@ -101,7 +101,7 @@ A light sweeps through the bio at one steady pace. Each word's place is set by t
 - When a file came through chat and may have been compressed on the way, ask for the original.
 - A project without a thumbnail shows a typographic card: group in small grey, title in Inter 800.
 - Only projects with real media are shown. Planned ones wait in `ALL` in the code; a filter appears only when it has projects. No placeholder cards or placeholder notes on the live site.
-- Grid: justified rows, no gaps and no stair steps. Cards stay in list order and keep their real shape; cards in a row share one height and every row fills the full width exactly. Row breaks are chosen so each row's height is as close as possible to a target (about 30% of the grid width on computers, 230px on phones; at most 4 cards a row, 3 on phones). Filters and resizing re-pack the rows.
+- Grid: 1 to 3 columns (2 on phones) that start on the same line, cards in their real shapes. The first cards open the columns in list order; the rest are arranged so every column ends at nearly the same height (no long column beside a short one), keeping list order inside each column. Filters and resizing re-balance.
 
 ## Motion
 
