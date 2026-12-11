@@ -97,7 +97,7 @@ A light sweeps through the bio at one steady pace. Each word's place is set by t
 **Quality rule (the user's standing rule): every upload keeps the highest quality possible.**
 - Videos: the user's own H.264 mp4 goes in untouched (`-c copy`, `faststart`, data tracks dropped). Only when a file is over GitHub's 100 MB limit (or not H.264) is it re-encoded, once, from the original, at full resolution and frame rate, two-pass x264 `slow` sized to land just under the limit (about 94 MB), audio copied. Never downscale, never re-encode a re-encode.
 - Images and design slides: the user's original file, byte for byte or pixel-identical (an unused all-opaque alpha channel may be dropped losslessly). PNG stays PNG; never convert to JPG.
-- Thumbnails (posters): the exact frame, at the video's full resolution, JPEG quality 95 with no colour subsampling (4:4:4).
+- Thumbnails (posters): the exact frame, at the video's full resolution, JPEG quality 95 with no colour subsampling (4:4:4). A carousel's card thumbnail is its first slide saved the same way (full resolution, JPEG 95, 4:4:4), so the grid stays fast while the carousel itself shows the original files.
 - When a file came through chat and may have been compressed on the way, ask for the original.
 - A project without a thumbnail shows a typographic card: group in small grey, title in Inter 800.
 - Only projects with real media are shown. Planned ones wait in `ALL` in the code; a filter appears only when it has projects. No placeholder cards or placeholder notes on the live site.
