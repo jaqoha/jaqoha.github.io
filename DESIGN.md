@@ -122,7 +122,7 @@ Everything stops under `prefers-reduced-motion`.
 
 ## Groups (set by the user)
 - Surf Inn (never call it Surfing): all Surf Inn work (Surf Social videos and graphics, Board Kids, Surf Inn logo and merch, Surf Inn merch drop video). Not the Portugal edit (Bruised by the Atlantic).
-- Freelance: basedspace, 48h vibe hacking, Hanzo, both KNOCK videos.
+- Freelance: basedspace, 48h vibe hacking, Hanzo TV3 ad, Hanzo steak UGC ad, both KNOCK videos.
 - Meta ads: Surf Social recap, Surf Social June 20, Board Kids camp ad, both KNOCK videos.
 - Graphic design: the image pieces (logo, posters, merch photos).
 - Personal: Lithuania, Vilnius – Klaipėda, Bruised by the Atlantic.
