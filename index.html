@@ -253,6 +253,9 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 .modal{position:fixed;inset:0;z-index:70;background:var(--black);display:none;place-items:center;padding:max(72px,env(safe-area-inset-top)) var(--side) max(24px,env(safe-area-inset-bottom));overscroll-behavior:contain;overflow:auto}
 body.locked{overflow:hidden}
 .modal.on{display:grid;animation:fade .4s var(--ease)}
+/* zoom open: a quick red blob where you tap, then the card grows into the player (iOS style) while the page fades to black */
+.modal.zoom{animation:none}
+.blob{position:fixed;z-index:90;width:150px;height:150px;margin:-75px 0 0 -75px;background:var(--rec);pointer-events:none;will-change:transform,opacity}
 .mbox{width:min(1100px,100%);display:grid;gap:16px}
 .mvid iframe{width:100%;height:100%;border:0;border-radius:inherit}
 .multi{position:absolute;top:10px;right:10px;z-index:2;color:#edeae4;filter:drop-shadow(0 1px 3px #0009);pointer-events:none;line-height:0}
@@ -507,8 +510,19 @@ function frame(){
   requestAnimationFrame(frame)}
 if(still){$('#plane').style.transform='rotateX(52deg) rotateZ(-14deg)'}else frame();
 
+/* how the player opens. 'zoom' = blob, then the card grows into the player. 'red-cut' = the old red wipe with the title ("Red Cut"). */
+const CUT='zoom';
 /* the cut: red wipe, then the player */
-const wipe=$('#wipe'),modal=$('#modal');let last=null;
+const wipe=$('#wipe'),modal=$('#modal');let last=null,origin=null,tapX=0,tapY=0;
+const IOS='cubic-bezier(.32,.72,0,1)';
+const blob=(x,y)=>{if(still||!document.body.animate)return;const b=document.createElement('div');b.className='blob';b.style.left=x+'px';b.style.top=y+'px';document.body.appendChild(b);
+  b.animate([{transform:'scale(.15) rotate(0deg)',borderRadius:'42% 58% 63% 37%/41% 44% 56% 59%',opacity:1},
+             {transform:'scale(.9) rotate(35deg)',borderRadius:'58% 42% 38% 62%/56% 61% 39% 44%',opacity:1,offset:.5},
+             {transform:'scale(1.35) rotate(60deg)',borderRadius:'47% 53% 52% 48%/50% 46% 54% 50%',opacity:0}],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'}).finished.then(()=>b.remove(),()=>b.remove())};
+/* the box the player grows out of and shrinks back into: the card's picture, or the tile on the 3D wall */
+const fly=(el,from,to,back)=>{const sx=from.width/to.width,sy=from.height/to.height,tx=from.left-to.left,ty=from.top-to.top,f=`translate(${tx}px,${ty}px) scale(${sx},${sy})`;
+  el.style.transformOrigin='0 0';return el.animate(back?[{transform:'none'},{transform:f}]:[{transform:f},{transform:'none'}],{duration:back?440:560,easing:IOS,fill:'both'})};
+const usable=el=>{if(!el||!el.isConnected)return null;const r=el.getBoundingClientRect();return r.width>8&&r.height>8&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth?r:null};
 const slug=i=>'watch-'+P[i][0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');/* ė → e, so links stay readable */
 const lock=on=>{$('#main').inert=on;$('#nav').inert=on;document.body.classList.toggle('locked',on)};
 const show=()=>{$('#ring').classList.remove('big');modal.classList.add('on');lock(true);$('#mClose').focus()};
@@ -564,6 +578,12 @@ function open(i,fromUrl){if(closing)return;const p=P[i];last=document.activeElem
   if(sl)wireCarousel(v.querySelector('.car'));if(file)wirePlayer(v.querySelector('.vp'));
   if(!fromUrl)history.pushState(null,'','#'+slug(i));
   if(still||fromUrl){show();return}
+  if(CUT==='zoom'){const from=usable(origin);blob(tapX,tapY);
+    setTimeout(()=>{if(location.hash!=='#'+slug(i))return;show();modal.classList.add('zoom');
+      modal.animate([{backgroundColor:'rgba(11,10,9,0)'},{backgroundColor:'rgba(11,10,9,1)'}],{duration:420,easing:'ease-out'});
+      $('.mtop').animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:420,delay:200,easing:IOS,fill:'backwards'});
+      if(from){const a=fly(v,from,v.getBoundingClientRect());a.finished.then(()=>a.cancel(),()=>{});origin.style.visibility='hidden'}
+      else v.animate([{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],{duration:420,easing:IOS})},140);return}
   wipe.className='wipe in';
   setTimeout(()=>{if(location.hash==='#'+slug(i))show();wipe.className='wipe out'},950);
   setTimeout(()=>{wipe.className='wipe'},1750)}
@@ -571,8 +591,15 @@ function open(i,fromUrl){if(closing)return;const p=P[i];last=document.activeElem
 let closing=false;
 const close=fromUrl=>{if(!modal.classList.contains('on')||closing)return;
   if(!fromUrl&&location.hash.startsWith('#watch-'))history.replaceState(null,'',location.pathname+location.search);
-  const end=()=>{modal.classList.remove('on');lock(false);$('#mV').innerHTML='';carGo=null;vpToggle=null;if(last&&last.isConnected)last.focus()};
+  const end=()=>{modal.classList.remove('on','zoom');lock(false);$('#mV').innerHTML='';carGo=null;vpToggle=null;if(origin)origin.style.visibility='';origin=null;if(last&&last.isConnected)last.focus()};
   if(still||!wipe.animate){end();return}
+  if(CUT==='zoom'){closing=true;const v=$('#mV'),cb=$('#mClose').getBoundingClientRect();v.querySelectorAll('video').forEach(x=>x.pause());
+    blob(cb.left+cb.width/2,cb.top+cb.height/2);
+    setTimeout(()=>{const to=usable(origin),from=v.getBoundingClientRect();
+      $('.mtop').animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'});
+      modal.animate([{backgroundColor:'rgba(11,10,9,1)'},{backgroundColor:'rgba(11,10,9,0)'}],{duration:440,easing:'ease-in',fill:'forwards'});
+      const a=to?fly(v,to,from,true):v.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.94)'}],{duration:360,easing:IOS,fill:'forwards'});
+      a.finished.then(()=>{end();modal.getAnimations().forEach(x=>x.cancel());$('.mtop').getAnimations().forEach(x=>x.cancel());a.cancel();closing=false},()=>{end();closing=false})},120);return}
   closing=true;wipe.className='wipe closing';const ez='cubic-bezier(.22,1,.36,1)';
   wipe.animate([{transform:'translateY(-100%)',borderRadius:'0 0 40% 40%/0 0 12% 12%'},{transform:'none',borderRadius:'0'}],{duration:650,easing:ez,fill:'forwards'}).finished.then(a=>{
     end();a.cancel();
@@ -581,8 +608,9 @@ const close=fromUrl=>{if(!modal.classList.contains('on')||closing)return;
 /* a link like #watch-hanzo-tv-ad opens that project; the Back button closes it */
 const fromHash=()=>{const i=P.findIndex((_,k)=>'#'+slug(k)===location.hash);if(i>=0){if(!modal.classList.contains('on'))open(i,true)}else close(true)};
 addEventListener('popstate',fromHash);fromHash();
-$('#grid').addEventListener('click',e=>{const k=e.target.closest('.card');if(k)open(+k.dataset.i)});
-$('#plane').addEventListener('click',e=>{const k=e.target.closest('.tile');if(k)open(+k.dataset.i)});
+const from=(e,el)=>{origin=el;const r=el.getBoundingClientRect();tapX=e.clientX||r.left+r.width/2;tapY=e.clientY||r.top+r.height/2};
+$('#grid').addEventListener('click',e=>{const k=e.target.closest('.card');if(k){from(e,k.querySelector('.frame')||k);open(+k.dataset.i)}});
+$('#plane').addEventListener('click',e=>{const k=e.target.closest('.tile');if(k){from(e,k);open(+k.dataset.i)}});
 $('#mClose').addEventListener('click',()=>close());
 modal.addEventListener('click',e=>{if(e.target===modal)close()});
 addEventListener('keydown',e=>{if(e.key==='Escape')close();else if(vpToggle&&modal.classList.contains('on')&&e.key===' '&&!e.target.closest('button')){e.preventDefault();vpToggle()}else if(carGo&&modal.classList.contains('on')&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();carGo(e.key==='ArrowRight'?1:-1)}});
