@@ -65,7 +65,7 @@ Page side padding: max(4vw, 16px). Content width: 1400px. Section spacing: clamp
 - **Work card**: media frame, title and category under it. On hover the card lifts 6px, swings left and right with the cursor (rotateY, with inertia) and the image zooms to 1.05 inside the frame. Left-right only: an up-down tilt pushes the image out of its frame. No format tags.
 - **Name hover** (Griflan liquid): letters never move. Starts only when the cursor is on the letters themselves. The liquid engine reveals a copy of the name in the site red (`--rec`), solid, crisp edges, no glow. It pours in, streaks and drips, and drains out on leave.
 - **Hero layout**: the name sits bottom-left and spans about 62% of the width on desktop (full width on phones). No viewfinder, no divider line.
-- **Open (now: Zoom)**: a quick red blob pops where you tap (about 0.4 s, crisp, no glow), then the card's picture grows from its own spot into the centred player (iOS style, `cubic-bezier(.32,.72,0,1)`, about 0.56 s) while the page fades to black. Closing: the blob pops on the Close button, then the player shrinks back into its card while the page fades back in. Same on phone and on the 3D wall tiles. Set by `const CUT='zoom'` in index.html.
+- **Open (now: Zoom)**: a water droplet where you tap (a small bead sinks in, then three thin light rings spread and fade, no colour fill, about 0.8 s), and right away the card's picture grows from its own spot into the centred player while the page fades to black. Every move eases in and out (`cubic-bezier(.45,0,.15,1)`, about 0.72 s open, 0.62 s close; fades `cubic-bezier(.45,0,.55,1)`). Closing: the droplet on the Close button, then the player shrinks back into its card while the page fades back in. Same on phone and on the 3D wall tiles. Set by `const CUT='zoom'` in index.html.
 - **Red Cut (backup, the user's name for it)**: a red block wipes up over the screen with the project title, then reveals the player. Closing mirrors it: the red block drops in from the top (no title), the player goes away behind it, and it falls off the bottom. If the user says "Red Cut", switch back with `const CUT='red-cut'`; the code is kept.
 - **Work wall**: tilted 3D floor of work tiles that follows the mouse. Decorative, hidden from screen readers and the keyboard (the grid below holds the same work).
 
@@ -128,3 +128,5 @@ Everything stops under `prefers-reduced-motion`.
 
 ## Contact
 - Email: jokubas.business@gmail.com, the main (red) button in the Contact section, written out in full; Instagram and YouTube beside it. "Let’s talk" in the nav jumps there.
+
+- Never nest 3D layers on the wall (preserve-3d with translateZ on hover): Safari and some GPUs slice them into torn pieces. One flat 3D surface; tiles lift with scale.
