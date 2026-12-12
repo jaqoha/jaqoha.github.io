@@ -124,3 +124,6 @@ Everything stops under `prefers-reduced-motion`.
 - Meta ads: Surf Social recap, Surf Social June 20, Board Kids camp ad, both KNOCK videos.
 - Graphic design: the image pieces (logo, posters, merch photos).
 - Personal: Lithuania, Vilnius – Klaipėda, Bruised by the Atlantic.
+
+## Contact
+- Email: jokubas.business@gmail.com, the main (red) button in the Contact section, written out in full; Instagram and YouTube beside it. "Let’s talk" in the nav jumps there.
