@@ -256,7 +256,7 @@ body.locked{overflow:hidden}
 .mvid iframe{width:100%;height:100%;border:0;border-radius:inherit}
 .multi{position:absolute;top:10px;right:10px;z-index:2;color:#edeae4;filter:drop-shadow(0 1px 3px #0009);pointer-events:none;line-height:0}
 /* carousel (Instagram-style): slides sit edge to edge, so designs that run across slides stay seamless */
-.car{position:absolute;inset:0;border-radius:inherit}
+.car{position:absolute;inset:0;border-radius:inherit}.car.one .cnav,.car.one .dots{display:none}/* a single image: no arrows, no dots */
 .track{display:flex;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:inherit;cursor:grab;touch-action:pan-x pinch-zoom}
 .track::-webkit-scrollbar{display:none}
 .track.drag{scroll-snap-type:none;cursor:grabbing}
@@ -327,6 +327,7 @@ const ALL=[
  ['Surf Inn logo','Graphic design','4:5','Logo and brand identity for Surf Inn Klaipėda',,{slides:['media/surf-inn-logo-1.jpg','media/surf-inn-logo-2.jpg','media/surf-inn-logo-3.jpg','media/surf-inn-logo-4.jpg'],poster:'media/surf-inn-logo-1.jpg'}],
  ['Surf Social, June 20 graphics','Graphic design','4:5','Poster, DJ announcement and Facebook cover for Surf Inn Klaipėda’s Surf Social',,{slides:['media/surf-social-june-20-poster-1.png','media/surf-social-june-20-poster-2.png','media/surf-social-june-20-poster-3.png'],poster:'media/surf-social-june-20-graphics.jpg',fit:1}],
  ['Surf Inn merch','Graphic design','4:5','Tote bags and tees for Surf Inn Klaipėda',,{slides:['media/surf-inn-merch-1.png','media/surf-inn-merch-2.png','media/surf-inn-merch-3.png','media/surf-inn-merch-4.png','media/surf-inn-merch-5.png','media/surf-inn-merch-6.png'],poster:'media/surf-inn-merch.jpg'}],
+ ['Feminine movement class poster','Graphic design','4:5','Poster for Justė Vaitkevičiūtė’s choreo class at ANT studio',,{slides:['media/feminine-movement-poster.png'],poster:'media/feminine-movement-poster.jpg'}],
  ['Portugal surf edit','Personal','16:9','Travel and surf film'],
  ['Surf Inn ad','Meta ads','4:5','Event campaign'],
  ['Surf school poster','Graphic design','4:5','Season poster'],
@@ -530,7 +531,7 @@ function wirePlayer(w){let tm=0,dn=false;const vd=w.querySelector('video'),tg=w.
   ln.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();vd.currentTime+=e.key==='ArrowRight'?5:-5;wake()}})}
 /* carousel player: swipe, drag, arrows, dots, keyboard */
 const chev=d=>`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="${d?'M9 5l7 7-7 7':'M15 5l-7 7 7 7'}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-function carousel(p){const n=p[5].slides.length;return `<div class="car${p[5].fit?' fit':''}" role="group" aria-roledescription="carousel" aria-label="${p[0]}">
+function carousel(p){const n=p[5].slides.length;return `<div class="car${p[5].fit?' fit':''}${n<2?' one':''}" role="group" aria-roledescription="carousel" aria-label="${p[0]}">
   <div class="track" tabindex="0" aria-live="polite">${p[5].slides.map((s,k)=>`<img src="${s}" alt="${p[0]}, slide ${k+1} of ${n}" draggable="false" decoding="async">`).join('')}</div>
   <button class="cnav prev" aria-label="Previous slide" hidden><span>${chev(0)}</span></button><button class="cnav next" aria-label="Next slide"><span>${chev(1)}</span></button>
   <div class="dots" aria-hidden="true">${p[5].slides.map((_,k)=>`<i${k?'':' class="on"'}></i>`).join('')}</div></div>`}
