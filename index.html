@@ -261,8 +261,8 @@ body.locked{overflow:hidden}
 .track::-webkit-scrollbar{display:none}
 .track.drag{scroll-snap-type:none;cursor:grabbing}
 /* fit: slides of different shapes show whole, never cropped */
-.car.fit .track{background:var(--black)}.car.fit .track img{object-fit:contain}
-.track img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always;display:block;user-select:none;-webkit-user-drag:none}
+.car.fit .track{background:var(--black)}.car.fit .track img,.car.fit .track video{object-fit:contain}
+.track img,.track video{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always;display:block;user-select:none;-webkit-user-drag:none}
 .cnav{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;transition:opacity .3s}
 .cnav span{width:30px;height:30px;border-radius:50%;background:#edeae4e6;color:#0b0a09;display:grid;place-items:center;box-shadow:0 2px 8px #0005}
 .cnav[hidden]{display:grid;opacity:0;pointer-events:none}
@@ -328,7 +328,7 @@ const ALL=[
  ['KNOCK Black Friday','Meta ads|Freelance','9:16','Black Friday sale video for KNOCK clothing',,{file:'media/knock-black-friday.mp4',poster:'media/knock-black-friday.jpg',credit:'Edited by me'}],
  ['KNOCK chain ad','Meta ads|Freelance','9:16','Ad for KNOCK’s fist pendant chain',,{file:'media/knock-chain-ad.mp4',poster:'media/knock-chain-ad.jpg'}],
  ['Surf Inn logo','Graphic design|Surf Inn','4:5','Logo and brand identity for Surf Inn Klaipėda',,{slides:['media/surf-inn-logo-1.jpg','media/surf-inn-logo-2.jpg','media/surf-inn-logo-3.jpg','media/surf-inn-logo-4.jpg'],poster:'media/surf-inn-logo-1.jpg'}],
- ['Surf Social, June 20 graphics','Graphic design|Surf Inn','4:5','Poster, DJ announcement and Facebook cover for Surf Inn Klaipėda’s Surf Social',,{slides:['media/surf-social-june-20-poster-1.png','media/surf-social-june-20-poster-2.png','media/surf-social-june-20-poster-3.png','media/surf-social-june-20-poster-4.png','media/surf-social-june-20-poster-5.png','media/surf-social-june-20-poster-6.png'],poster:'media/surf-social-june-20-graphics.jpg',fit:1}],
+ ['Surf Social, June 20 graphics','Graphic design|Surf Inn','4:5','Poster, DJ announcement and Facebook cover for Surf Inn Klaipėda’s Surf Social',,{slides:['media/surf-social-june-20-poster-1.png','media/surf-social-june-20-poster-2.png','media/surf-social-june-20-poster-3.png','media/surf-social-june-20-poster-4.png','media/surf-social-poster-edit.mp4','media/surf-social-june-20-poster-5.png','media/surf-social-june-20-poster-6.png'],poster:'media/surf-social-june-20-graphics.jpg',fit:1}],
  ['Surf Inn merch','Graphic design|Surf Inn','4:5','Tote bags and tees for Surf Inn Klaipėda',,{slides:['media/surf-inn-merch-1.png','media/surf-inn-merch-2.png','media/surf-inn-merch-3.png','media/surf-inn-merch-4.png','media/surf-inn-merch-5.png','media/surf-inn-merch-6.png'],poster:'media/surf-inn-merch.jpg'}],
  ['Feminine movement class poster','Graphic design','4:5','Poster for Justė Vaitkevičiūtė’s choreo class at ANT studio',,{slides:['media/feminine-movement-poster.png'],poster:'media/feminine-movement-poster.jpg'}],
  ['Išjaustas potėpis exhibition posters','Graphic design','4283:6057','Poster series for the “Išjaustas potėpis” painting exhibition, 2025',,{slides:['media/isjaustas-potepis-1.png','media/isjaustas-potepis-2.png','media/isjaustas-potepis-3.png','media/isjaustas-potepis-4.png'],poster:'media/isjaustas-potepis.jpg'}],
@@ -533,14 +533,16 @@ function wirePlayer(w){let tm=0,dn=false;const vd=w.querySelector('video'),tg=w.
 /* carousel player: swipe, drag, arrows, dots, keyboard */
 const chev=d=>`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="${d?'M9 5l7 7-7 7':'M15 5l-7 7 7 7'}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function carousel(p){const n=p[5].slides.length;return `<div class="car${p[5].fit?' fit':''}${n<2?' one':''}" role="group" aria-roledescription="carousel" aria-label="${p[0]}">
-  <div class="track" tabindex="0" aria-live="polite">${p[5].slides.map((s,k)=>`<img src="${s}" alt="${p[0]}, slide ${k+1} of ${n}" draggable="false" decoding="async">`).join('')}</div>
+  <div class="track" tabindex="0" aria-live="polite">${p[5].slides.map((s,k)=>/\.mp4$/.test(s)?`<video src="${s}" playsinline loop preload="auto" aria-label="${p[0]}, slide ${k+1} of ${n}"></video>`:`<img src="${s}" alt="${p[0]}, slide ${k+1} of ${n}" draggable="false" decoding="async">`).join('')}</div>
   <button class="cnav prev" aria-label="Previous slide" hidden><span>${chev(0)}</span></button><button class="cnav next" aria-label="Next slide"><span>${chev(1)}</span></button>
   <div class="dots" aria-hidden="true">${p[5].slides.map((_,k)=>`<i${k?'':' class="on"'}></i>`).join('')}</div></div>`}
 let carGo=null;
 function wireCarousel(c){const tr=c.querySelector('.track'),dots=[...c.querySelectorAll('.dots i')],pv=c.querySelector('.prev'),nx=c.querySelector('.next'),n=dots.length;
   let cur=0;const idx=()=>tr.clientWidth?Math.round(tr.scrollLeft/tr.clientWidth):cur;
   const go=k=>{k=Math.max(0,Math.min(n-1,k));tr.scrollTo({left:k*tr.clientWidth,behavior:still?'auto':'smooth'})};
-  const sync=()=>{const k=cur=idx();dots.forEach((d,j)=>d.classList.toggle('on',j===k));pv.hidden=k===0;nx.hidden=k===n-1};
+  /* a video slide plays (with sound when the browser allows) while it is the slide in view, and pauses when swiped away */
+  let shown=-1;const sync=()=>{const k=cur=idx();dots.forEach((d,j)=>d.classList.toggle('on',j===k));pv.hidden=k===0;nx.hidden=k===n-1;
+    if(k!==shown){shown=k;[...tr.children].forEach((el,j)=>{if(el.tagName!=='VIDEO')return;if(j===k){el.play().catch(()=>{el.muted=true;el.play().catch(()=>{})})}else el.pause()})}};
   tr.addEventListener('scroll',sync,{passive:true});pv.onclick=()=>go(idx()-1);nx.onclick=()=>go(idx()+1);carGo=d=>go(idx()+d);
   /* mouse drag, like swiping on a phone */
   let x0=0,s0=0,dn=false,moved=false;
