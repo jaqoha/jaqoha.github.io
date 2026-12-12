@@ -102,7 +102,7 @@ A light sweeps through the bio at one steady pace. Each word's place is set by t
 - Thumbnails (posters): the exact frame, at the video's full resolution, JPEG quality 95 with no colour subsampling (4:4:4). A carousel's card thumbnail is its first slide saved the same way (full resolution, JPEG 95, 4:4:4), so the grid stays fast while the carousel itself shows the original files.
 - When a file came through chat and may have been compressed on the way, ask for the original.
 - A project without a thumbnail shows a typographic card: group in small grey, title in Inter 800.
-- Only projects with real media are shown. Planned ones wait in `ALL` in the code; a filter appears only when it has projects. No placeholder cards or placeholder notes on the live site.
+- Every entry in `ALL` is a real piece with its own media. No hidden placeholder entries, in the code or on the site (the user's choice). A filter appears only when it has projects.
 - Grid: 1 to 3 columns (2 on phones) that start on the same line, cards in their real shapes. The first cards open the columns in list order; the rest are arranged so every column ends at nearly the same height (no long column beside a short one), keeping list order inside each column. Filters and resizing re-balance.
 
 ## Motion
