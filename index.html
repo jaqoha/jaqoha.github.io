@@ -531,7 +531,7 @@ const blob=(x,y)=>{if(still||!document.body.animate)return;const mk=c=>{const d=
   [0,110,220].forEach((dl,k)=>{const r=mk();r.style.opacity=0;r.animate([{transform:'scale(.04)',opacity:0,borderWidth:'3px'},{transform:'scale(.25)',opacity:.9-k*.2,offset:.18},{transform:`scale(${1-k*.18})`,opacity:0,borderWidth:'.5px'}],{duration:780,delay:dl,easing:out}).finished.then(()=>r.remove(),()=>r.remove())})};
 /* the box the player grows out of and shrinks back into: the card's picture, or the tile on the 3D wall */
 const fly=(el,from,to,back)=>{const sx=from.width/to.width,sy=from.height/to.height,tx=from.left-to.left,ty=from.top-to.top,f=`translate(${tx}px,${ty}px) scale(${sx},${sy})`;
-  el.style.transformOrigin='0 0';return el.animate(back?[{transform:'none'},{transform:f}]:[{transform:f},{transform:'none'}],{duration:back?640:820,easing:IOS,fill:'both'})};
+  el.style.transformOrigin='0 0';return el.animate(back?[{transform:'none'},{transform:f}]:[{transform:f},{transform:'none'}],{duration:back?640:700,easing:IOS,fill:'both'})};
 const usable=el=>{if(!el||!el.isConnected)return null;const r=el.getBoundingClientRect();return r.width>8&&r.height>8&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth?r:null};
 const slug=i=>'watch-'+P[i][0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');/* ė → e, so links stay readable */
 const lock=on=>{$('#main').inert=on;$('#nav').inert=on;document.body.classList.toggle('locked',on)};
@@ -622,10 +622,10 @@ void main(){vec2 p=v*res,d=p-tap;float r=length(d);
  p-=(r>.001?d/r:vec2(0.))*u;
  gl_FragColor=texture2D(tx,clamp(p/res,0.,1.));}`;
 const imgCache=new Map();
-const loadImg=u=>{if(!imgCache.has(u))imgCache.set(u,new Promise(res=>{const im=new Image();im.decoding='async';im.onload=()=>{const w=Math.min(im.naturalWidth,1100),h=Math.round(im.naturalHeight*w/im.naturalWidth);/* a card-sized copy, made off the main thread, so drawing it at click time is instant */
+const loadImg=u=>{if(!imgCache.has(u))imgCache.set(u,new Promise(res=>{const im=new Image();im.decoding='async';if(new URL(u,location.href).origin!==location.origin)im.crossOrigin='anonymous';/* a picture from another site (YouTube) without permission would lock the whole canvas, so it must come with CORS or not at all */im.onload=()=>{const w=Math.min(im.naturalWidth,1100),h=Math.round(im.naturalHeight*w/im.naturalWidth);/* a card-sized copy, made off the main thread, so drawing it at click time is instant */
     (window.createImageBitmap?createImageBitmap(im,{resizeWidth:w,resizeHeight:h,resizeQuality:'high'}).then(b=>res(b),()=>res(im)):Promise.resolve(res(im)))};im.onerror=()=>res(null);im.src=u}));return imgCache.get(u)};
 /* get every card picture ready in the background after the page loads, so the rings start the moment you click */
-addEventListener('load',()=>{const idle=window.requestIdleCallback||(f=>setTimeout(f,200));const fs=[...document.querySelectorAll('#grid .frame')];
+addEventListener('load',()=>{const idle=window.requestIdleCallback||(f=>setTimeout(f,200));const fs=[...document.querySelectorAll('#grid .frame')].sort((a,b)=>Math.abs(a.getBoundingClientRect().top)-Math.abs(b.getBoundingClientRect().top));
   const next=()=>{const f=fs.shift();if(!f)return;const u=posterOf(f);(u?loadImg(u):Promise.resolve()).then(()=>idle(next))};idle(next)});
 let waterStop=null;
 async function waterScreen(x,y,{T=950,keep=null,onStart}={}){if(still)return false;if(waterStop)waterStop();
@@ -633,8 +633,8 @@ async function waterScreen(x,y,{T=950,keep=null,onStart}={}){if(still)return fal
   const els=[...document.querySelectorAll('#grid .frame')].filter(f=>{const r=f.getBoundingClientRect();return r.bottom>0&&r.top<vh&&r.right>0&&r.left<vw&&r.width>4&&posterOf(f)});
   if(!els.length)return false;
   const snapC=document.createElement('canvas');snapC.width=vw*k|0;snapC.height=vh*k|0;const g=snapC.getContext('2d');g.scale(k,k);
-  const imgs=await Promise.all(els.map(f=>Promise.race([loadImg(posterOf(f)),new Promise(r=>setTimeout(()=>r(null),90))])));/* a picture not ready yet is simply left out of the water */const rects=els.map(f=>[f.getBoundingClientRect(),(f.querySelector('.media')||f).getBoundingClientRect(),parseFloat(getComputedStyle(f).borderTopLeftRadius)||0]);
-  const paint=skip=>{g.clearRect(0,0,vw,vh);els.forEach((f,j)=>{const im=imgs[j];if(!im||f===skip)return;const [fr,m,rad]=rects[j];    const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,sc=Math.max(m.width/iw,m.height/ih),dw=iw*sc,dh=ih*sc;
+  const imgs=await Promise.all(els.map(f=>Promise.race([loadImg(posterOf(f)),new Promise(r=>setTimeout(()=>r(null),f===keep||f.contains(document.elementFromPoint(x,y))?700:90))])));/* a picture not ready yet is simply left out of the water */const rects=els.map(f=>[f.getBoundingClientRect(),(f.querySelector('.media')||f).getBoundingClientRect(),parseFloat(getComputedStyle(f).borderTopLeftRadius)||0,getComputedStyle(f.querySelector('.media')||f).backgroundSize==='100% auto']);
+  const paint=skip=>{g.clearRect(0,0,vw,vh);els.forEach((f,j)=>{const im=imgs[j];if(!im||f===skip)return;const [fr,m,rad,fitW]=rects[j];    const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,sc=fitW?m.width/iw:Math.max(m.width/iw,m.height/ih),dw=iw*sc,dh=ih*sc;
     g.save();g.beginPath();g.roundRect?g.roundRect(fr.left,fr.top,fr.width,fr.height,rad):g.rect(fr.left,fr.top,fr.width,fr.height);g.clip();
     g.drawImage(im,m.left+(m.width-dw)/2,m.top+(m.height-dh)/2,dw,dh);g.restore()})};paint(null);
   const c=document.createElement('canvas');c.width=snapC.width;c.height=snapC.height;
@@ -646,7 +646,8 @@ async function waterScreen(x,y,{T=950,keep=null,onStart}={}){if(still)return fal
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const ap=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,2,gl.FLOAT,false,0,0);
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
-  try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,snapC)}catch(_){return false}
+  const upload=()=>{try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,snapC);return true}catch(_){return false}};
+  if(!upload()){imgs.forEach((im,j)=>{try{const t=document.createElement('canvas');t.width=t.height=1;t.getContext('2d').drawImage(im,0,0,1,1);t.getContext('2d').getImageData(0,0,1,1)}catch(_){imgs[j]=null}});paint(null);if(!upload())return false}
   [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(f=>gl.texParameteri(gl.TEXTURE_2D,f,gl.LINEAR));
   [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(f=>gl.texParameteri(gl.TEXTURE_2D,f,gl.CLAMP_TO_EDGE));
   const drop=el=>{paint(el);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,snapC)};/* take the opened card out of the water, so it looks like it lifted off */
@@ -654,6 +655,7 @@ async function waterScreen(x,y,{T=950,keep=null,onStart}={}){if(still)return fal
   gl.uniform1f(U('R'),Math.min(300,Math.max(vw,vh)*.28));
   gl.viewport(0,0,c.width,c.height);
   const draw=t=>{gl.uniform1f(U('t'),t);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
+  const hit=document.elementFromPoint(x,y);els.forEach((f,j)=>{if(!imgs[j]&&f.contains(hit))cssWobble(f)});/* a card whose picture could not join still gives a small squish */
   if(waterStop)waterStop();/* only ever one at a time */
   const sx=scrollX,sy=scrollY;draw(0);document.body.appendChild(c);els.forEach((f,j)=>{if(imgs[j])f.style.visibility='hidden'});if(onStart)onStart(drop);const t0=performance.now();
   return new Promise(res=>{let done=false;
@@ -681,13 +683,13 @@ function open(i,fromUrl){if(closing)return;const p=P[i];last=document.activeElem
   if(CUT==='zoom'){const from=usable(origin),org=origin;$('#ring').classList.remove('big');
     let went=false;const go=()=>{if(went)return;went=true;if(location.hash!=='#'+slug(i))return;
       build();show();modal.classList.add('zoom');if(org)org.style.visibility='hidden';
-      modal.animate([{backgroundColor:'rgba(11,10,9,0)'},{backgroundColor:'rgba(11,10,9,1)'}],{duration:900,easing:'cubic-bezier(.45,0,.55,1)'});
-      $('.mtop').animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:600,delay:380,easing:'cubic-bezier(.45,0,.55,1)',fill:'backwards'});
+      modal.animate([{backgroundColor:'rgba(11,10,9,0)'},{backgroundColor:'rgba(11,10,9,1)'}],{duration:740,easing:'cubic-bezier(.45,0,.55,1)'});
+      $('.mtop').animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:520,delay:280,easing:'cubic-bezier(.45,0,.55,1)',fill:'backwards'});
       if(from){const a=fly(v,from,v.getBoundingClientRect());a.finished.then(()=>a.cancel(),()=>{});
-        v.animate([{opacity:0},{opacity:1}],{duration:560,easing:'cubic-bezier(.45,0,.55,1)'})/* the player fades in as it grows, so the rings still show through */}
+        v.animate([{opacity:0},{opacity:1}],{duration:440,easing:'cubic-bezier(.45,0,.55,1)'})/* the player fades in as it grows, so the rings still show through */}
       else v.animate([{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],{duration:640,easing:IOS})};
     /* the rings start first; while they spread, the player already begins to open */
-    let dropIt=null;waterScreen(tapX,tapY,{keep:org,onStart:d=>{dropIt=d;setTimeout(go,420)}}).then(ok=>{if(!ok){if(org)cssWobble(org);setTimeout(go,org?260:0)}});return}
+    let dropIt=null;waterScreen(tapX,tapY,{keep:org,onStart:d=>{dropIt=d;setTimeout(go,240)}}).then(ok=>{if(!ok){if(org)cssWobble(org);setTimeout(go,org?260:0)}});return}
   wipe.className='wipe in';
   setTimeout(()=>{if(location.hash==='#'+slug(i))show();wipe.className='wipe out'},950);
   setTimeout(()=>{wipe.className='wipe'},1750)}
