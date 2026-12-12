@@ -91,7 +91,7 @@ A light sweeps through the bio at one steady pace. Each word's place is set by t
 
 ## Work items
 
-- Each project: title, group (Surf Inn, Freelance, Personal, Meta ads, Graphic design), shape, one-line description, optional credit line (shown in white under the description in the player, e.g. "Filmed and edited by me").
+- Each project: title, groups (Surfing, Freelance, Personal, Meta ads, Graphic design; a piece can be in several, written `Main|Other`, main group first and shown under the card), shape, one-line description, optional credit line (shown in white under the description in the player, e.g. "Filmed and edited by me").
 - Sources: own video file (`{file, poster}`: plays in the page's own minimal player with sound: a pause/play button in the bottom-left corner and one long thin line (played part in `--rec` red, the rest faint). Click the video or press Space to pause, click or drag the line to seek, arrow keys on the line jump 5 s; the controls fade out while playing and the pointer rests. Nothing else (no volume, no fullscreen, no time). The poster is the card thumbnail; preferred: clean player, real thumbnail), YouTube id (YouTube's player) or Instagram post id (Instagram's own embed, which adds its header and footer). Carousels (`{slides:[...], poster}`) open as an Instagram-style carousel: slides edge to edge so designs that cross slides stay seamless; swipe, mouse drag, arrows, dots and keyboard arrows; a small stacked-squares icon marks the card. Image slides are kept as the user's original files. Files live in `media/`, H.264 mp4 with `faststart`. Files the user supplies as H.264 mp4 are only re-wrapped (`-c copy`), never re-encoded (the desktop hero is the user's original video stream, audio removed because it is muted); ProRes masters are re-encoded at CRF 16.
 
 **Keep rule (the user's standing rule): never remove anything that is in the portfolio.** New work is only added. A piece is removed, renamed or replaced only when the user asks for that piece by name; swapping an embed for the user's own file of the same piece keeps the piece. Check the visible list before and after every change.
@@ -116,3 +116,11 @@ Everything stops under `prefers-reduced-motion`.
 
 - Hero: the surf edit, muted and looping, filling the screen. `media/hero.mp4` (1920x1080) on computers, `media/hero-phone.mp4` (720x1280, centre crop) on phones in portrait, each with a `.jpg` poster. It plays only while on screen; with reduced motion only the poster shows.
 - Work: real stills and short muted previews only. No stock photos, no icons, no emoji.
+
+
+## Groups (set by the user)
+- Surfing: everything with surfing in it (Surf Social videos and graphics, Board Kids, Surf Inn logo and merch, New merch, The first one hurt).
+- Freelance: basedspace, 48h vibe hacking, Hanzo, both KNOCK videos.
+- Meta ads: Surf Social recap, Surf Social June 20, Board Kids camp ad, both KNOCK videos.
+- Graphic design: the image pieces (logo, posters, merch photos).
+- Personal: Lithuania, Vilnius – Klaipėda, The first one hurt.
