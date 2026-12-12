@@ -615,11 +615,16 @@ function augeClose(end){const sh=mkEl('ashade'),pn=mkEl('apanel');$('#mV').query
    The visible cards are drawn into one full-screen WebGL canvas (under the player layer) while the real ones are hidden; when the rings have faded the real cards come back. */
 const RIP_FS=`precision highp float;varying vec2 v;uniform sampler2D tx;uniform float t,T,R;uniform vec2 res,tap;
 void main(){vec2 p=v*res,d=p-tap;float r=length(d);
- float life=clamp(t/T,0.,1.),fade=(1.-smoothstep(.25,1.,life))*(1.-exp(-t*30.));
- float x=r-24.-life*R;float pk=exp(-x*x/14000.)*smoothstep(0.,40.,r);
- float ph=x*.063;float h=sin(ph)*pk*fade;
- p-=(r>.001?d/r:vec2(0.))*7.*h;
- vec4 c=texture2D(tx,clamp(p/res,0.,1.));c.rgb*=1.+.34*cos(ph)*pk*fade;c.rgb+=.09*c.a*pow(max(0.,cos(ph)),3.)*pk*fade;
+ float life=clamp(t/T,0.,1.);
+ float front=R*(1.-pow(1.-life,2.4));/* spreads quickly at first, then slows to a stop, like water */
+ float x=r-front;
+ float band=exp(-x*x/(2.*90.*90.))*step(x,40.)+exp(-x*x/800.)*step(40.,x);/* rings behind the front, a soft edge ahead of it */
+ float far=1.-smoothstep(.55*R,R,r);/* never further than R */
+ float fade=pow(1.-life,1.6)*(1.-exp(-t*18.));
+ float k=band*far*fade*smoothstep(0.,30.,r);
+ float ph=x*.09;float h=sin(ph)*k;
+ p-=(r>.001?d/r:vec2(0.))*6.*h;
+ vec4 c=texture2D(tx,clamp(p/res,0.,1.));c.rgb*=1.+.28*cos(ph)*k;c.rgb+=.07*c.a*pow(max(0.,cos(ph)),3.)*k;
  gl_FragColor=c;}`;
 const imgCache=new Map();
 const loadImg=u=>{if(!imgCache.has(u))imgCache.set(u,new Promise(res=>{const im=new Image();im.decoding='async';im.onload=()=>{const w=Math.min(im.naturalWidth,1100),h=Math.round(im.naturalHeight*w/im.naturalWidth);/* a card-sized copy, made off the main thread, so drawing it at click time is instant */
@@ -627,7 +632,7 @@ const loadImg=u=>{if(!imgCache.has(u))imgCache.set(u,new Promise(res=>{const im=
 /* get every card picture ready in the background after the page loads, so the rings start the moment you click */
 addEventListener('load',()=>{const idle=window.requestIdleCallback||(f=>setTimeout(f,200));const fs=[...document.querySelectorAll('#grid .frame')];
   const next=()=>{const f=fs.shift();if(!f)return;const u=posterOf(f);(u?loadImg(u):Promise.resolve()).then(()=>idle(next))};idle(next)});
-async function waterScreen(x,y,{T=1100,keep=null,onStart}={}){if(still)return false;
+async function waterScreen(x,y,{T=1700,keep=null,onStart}={}){if(still)return false;
   const vw=innerWidth,vh=innerHeight,k=Math.min(2,devicePixelRatio||1);
   const els=[...document.querySelectorAll('#grid .frame')].filter(f=>{const r=f.getBoundingClientRect();return r.bottom>0&&r.top<vh&&r.right>0&&r.left<vw&&r.width>4&&posterOf(f)});
   if(!els.length)return false;
@@ -650,7 +655,7 @@ async function waterScreen(x,y,{T=1100,keep=null,onStart}={}){if(still)return fa
   [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(f=>gl.texParameteri(gl.TEXTURE_2D,f,gl.CLAMP_TO_EDGE));
   const drop=el=>{paint(el);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,snapC)};/* take the opened card out of the water, so it looks like it lifted off */
   const U=n=>gl.getUniformLocation(pr,n);gl.uniform2f(U('res'),vw,vh);gl.uniform2f(U('tap'),x,y);gl.uniform1f(U('T'),T/1000);
-  gl.uniform1f(U('R'),Math.max(Math.hypot(x,y),Math.hypot(vw-x,y),Math.hypot(x,vh-y),Math.hypot(vw-x,vh-y))+120);
+  gl.uniform1f(U('R'),Math.min(320,Math.max(vw,vh)*.3));
   gl.viewport(0,0,c.width,c.height);
   const draw=t=>{gl.uniform1f(U('t'),t);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
   draw(0);document.body.appendChild(c);els.forEach((f,j)=>{if(imgs[j])f.style.visibility='hidden'});if(onStart)onStart(drop);const t0=performance.now();
@@ -674,13 +679,14 @@ function open(i,fromUrl){if(closing)return;const p=P[i];last=document.activeElem
   if(CUT==='auge'){augeOpen(i,()=>{build();show()});return}
   if(CUT==='zoom'){const from=usable(origin),org=origin;$('#ring').classList.remove('big');
     let went=false;const go=()=>{if(went)return;went=true;if(location.hash!=='#'+slug(i))return;
-      build();show();modal.classList.add('zoom');if(org)org.style.visibility='hidden';if(dropIt&&org)dropIt(org);
+      build();show();modal.classList.add('zoom');if(org)org.style.visibility='hidden';
       modal.animate([{backgroundColor:'rgba(11,10,9,0)'},{backgroundColor:'rgba(11,10,9,1)'}],{duration:900,easing:'cubic-bezier(.45,0,.55,1)'});
       $('.mtop').animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:600,delay:380,easing:'cubic-bezier(.45,0,.55,1)',fill:'backwards'});
-      if(from){const a=fly(v,from,v.getBoundingClientRect());a.finished.then(()=>a.cancel(),()=>{})}
+      if(from){const a=fly(v,from,v.getBoundingClientRect());a.finished.then(()=>a.cancel(),()=>{});
+        v.animate([{opacity:0},{opacity:1}],{duration:560,easing:'cubic-bezier(.45,0,.55,1)'})/* the player fades in as it grows, so the rings still show through */}
       else v.animate([{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],{duration:640,easing:IOS})};
     /* the rings start first; while they spread, the player already begins to open */
-    let dropIt=null;waterScreen(tapX,tapY,{keep:org,onStart:d=>{dropIt=d;setTimeout(go,220)}}).then(ok=>{if(!ok){if(org)cssWobble(org);setTimeout(go,org?260:0)}});return}
+    let dropIt=null;waterScreen(tapX,tapY,{keep:org,onStart:d=>{dropIt=d;setTimeout(go,360)}}).then(ok=>{if(!ok){if(org)cssWobble(org);setTimeout(go,org?260:0)}});return}
   wipe.className='wipe in';
   setTimeout(()=>{if(location.hash==='#'+slug(i))show();wipe.className='wipe out'},950);
   setTimeout(()=>{wipe.className='wipe'},1750)}
@@ -697,7 +703,7 @@ const close=fromUrl=>{if(!modal.classList.contains('on')||closing)return;
       $('.mtop').animate([{opacity:1},{opacity:0}],{duration:300,easing:'cubic-bezier(.45,0,.55,1)',fill:'forwards'});
       modal.animate([{backgroundColor:'rgba(11,10,9,1)'},{backgroundColor:'rgba(11,10,9,0)'}],{duration:600,easing:'cubic-bezier(.45,0,.55,1)',fill:'forwards'});
       const a=to?fly(v,to,from,true):v.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.94)'}],{duration:520,easing:IOS,fill:'forwards'});
-      a.finished.then(()=>{end();modal.getAnimations().forEach(x=>x.cancel());$('.mtop').getAnimations().forEach(x=>x.cancel());a.cancel();closing=false;if(to&&org&&org.isConnected){const r=org.getBoundingClientRect();waterScreen(r.left+r.width/2,r.top+r.height/2,{T:1000}).then(ok=>{if(!ok)cssWobble(org)})}},()=>{end();closing=false})},60);return}
+      a.finished.then(()=>{end();modal.getAnimations().forEach(x=>x.cancel());$('.mtop').getAnimations().forEach(x=>x.cancel());a.cancel();closing=false;if(to&&org&&org.isConnected){const r=org.getBoundingClientRect();waterScreen(r.left+r.width/2,r.top+r.height/2,{T:1500}).then(ok=>{if(!ok)cssWobble(org)})}},()=>{end();closing=false})},60);return}
   closing=true;wipe.className='wipe closing';const ez='cubic-bezier(.22,1,.36,1)';
   wipe.animate([{transform:'translateY(-100%)',borderRadius:'0 0 40% 40%/0 0 12% 12%'},{transform:'none',borderRadius:'0'}],{duration:650,easing:ez,fill:'forwards'}).finished.then(a=>{
     end();a.cancel();
