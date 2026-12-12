@@ -315,23 +315,23 @@ const roll=el=>{const t=el.dataset.roll;(el.closest('a,button')||el).setAttribut
 const CATS0=['All','Surf Inn','Freelance','Personal','Meta ads','Graphic design'];
 /* each piece: [title, groups (main one first, more after |), ratio, description, youtubeId?, {file|slides, poster, credit?}] */
 const ALL=[
- ['How is Lithuania so happy?','Personal','16:9','YouTube video on my channel','teTTLG7Ksi8'],
- ['Vilnius – Klaipėda, 400 km in 2 days','Personal','16:9','Bike trip across Lithuania, from my Instagram',,{file:'media/vilnius-klaipeda-400-km.mp4',poster:'media/vilnius-klaipeda-400-km.jpg'}],
- ['The first one hurt','Personal','16:9','Surf edit from Portugal, riding Torq surfboards',,{file:'media/the-first-one-hurt.mp4',poster:'media/the-first-one-hurt.jpg'}],
- ['basedspace, explained','Freelance','3:4','Reel for basedcollective',,{file:'media/basedspace-explained.mp4',poster:'media/basedspace-explained.jpg',credit:'Filmed and edited by me'}],
- ['Surf Social recap','Meta ads|Surf Inn','4:3','Meta ad for Surf Inn Klaipėda’s Surf Social. The event sold out.',,{file:'media/surf-social-recap.mp4',poster:'media/surf-social-recap.jpg',credit:'Partly filmed and edited by me'}],
- ['48h vibe hacking','Freelance','3:4','Event recap for basedcollective',,{file:'media/48h-vibe-hacking.mp4',poster:'media/48h-vibe-hacking.jpg',credit:'Edited by me'}],
- ['Surf Social, June 20','Meta ads|Surf Inn','9:16','Meta ad for Surf Inn Klaipėda’s Surf Social. The event sold out.',,{file:'media/surf-social-june-20.mp4',poster:'media/surf-social-june-20.jpg',credit:'Filmed, edited and voiced by me'}],
- ['Board Kids camp ad','Meta ads|Surf Inn','9:16','Meta ad for Surf Inn’s Board Kids surf camp',,{file:'media/board-kids.mp4',poster:'media/board-kids.jpg'}],
- ['New merch','Surf Inn','71:54','Animated merch drop for Surf Inn Klaipėda',,{file:'media/new-merch.mp4',poster:'media/new-merch.jpg'}],
- ['Hanzo TV ad','Freelance','16:9','TV commercial for Hanzo, aired on TV3',,{file:'media/hanzo-tv-ad.mp4',poster:'media/hanzo-tv-ad.jpg',credit:'Edited and narrated by me'}],
- ['KNOCK Black Friday','Meta ads|Freelance','9:16','Black Friday sale video for KNOCK clothing',,{file:'media/knock-black-friday.mp4',poster:'media/knock-black-friday.jpg',credit:'Edited by me'}],
- ['KNOCK chain ad','Meta ads|Freelance','9:16','Ad for KNOCK’s fist pendant chain',,{file:'media/knock-chain-ad.mp4',poster:'media/knock-chain-ad.jpg'}],
+ ['How is Lithuania so happy?','Personal','16:9','Edited, voiced and acted by me. Partly filmed by me.','teTTLG7Ksi8'],
+ ['Vilnius – Klaipėda, 400 km in 2 days','Personal','16:9','Filmed, directed and edited by me.',,{file:'media/vilnius-klaipeda-400-km.mp4',poster:'media/vilnius-klaipeda-400-km.jpg'}],
+ ['Salt Hours','Personal','16:9','Edited by me.',,{file:'media/the-first-one-hurt.mp4',poster:'media/the-first-one-hurt.jpg'}],
+ ['basedspace, explained','Freelance','3:4','Filmed, edited and voiced by me.',,{file:'media/basedspace-explained.mp4',poster:'media/basedspace-explained.jpg'}],
+ ['Surf Social recap','Meta ads|Surf Inn','4:3','Edited by me. Partly filmed by me.',,{file:'media/surf-social-recap.mp4',poster:'media/surf-social-recap.jpg'}],
+ ['48h vibe hacking','Freelance','3:4','Filmed and edited by me.',,{file:'media/48h-vibe-hacking.mp4',poster:'media/48h-vibe-hacking.jpg'}],
+ ['Surf Social, June 20','Meta ads|Surf Inn','9:16','Filmed, edited, acted, directed and voiced by me.',,{file:'media/surf-social-june-20.mp4',poster:'media/surf-social-june-20.jpg'}],
+ ['Board Kids, June 22–26','Meta ads|Surf Inn','9:16','Edited, directed and voiced by me.',,{file:'media/board-kids.mp4',poster:'media/board-kids.jpg'}],
+ ['Surf Inn merch drop video','Surf Inn','71:54','Filmed, edited, directed and acted by me.',,{file:'media/new-merch.mp4',poster:'media/new-merch.jpg'}],
+ ['Hanzo TV3 ad','Freelance','16:9','Edited and voiced by me.',,{file:'media/hanzo-tv-ad.mp4',poster:'media/hanzo-tv-ad.jpg'}],
+ ['KNOCK Black Friday','Meta ads|Freelance','9:16','Edited by me. Motion graphics by me.',,{file:'media/knock-black-friday.mp4',poster:'media/knock-black-friday.jpg'}],
+ ['KNOCK chain ad','Meta ads|Freelance','9:16','Edited by me.',,{file:'media/knock-chain-ad.mp4',poster:'media/knock-chain-ad.jpg'}],
  ['Surf Inn logo','Graphic design|Surf Inn','4:5','Logo and brand identity for Surf Inn Klaipėda',,{slides:['media/surf-inn-logo-1.jpg','media/surf-inn-logo-2.jpg','media/surf-inn-logo-3.jpg','media/surf-inn-logo-4.jpg'],poster:'media/surf-inn-logo-1.jpg'}],
  ['Surf Social, June 20 graphics','Graphic design|Surf Inn','4:5','Poster, DJ announcement and Facebook cover for Surf Inn Klaipėda’s Surf Social',,{slides:['media/surf-social-june-20-poster-1.png','media/surf-social-june-20-poster-2.png','media/surf-social-june-20-poster-3.png','media/surf-social-june-20-poster-4.png','media/surf-social-poster-edit.mp4','media/surf-social-june-20-poster-5.png','media/surf-social-june-20-poster-6.png'],poster:'media/surf-social-june-20-graphics.jpg',fit:1}],
  ['Surf Inn merch','Graphic design|Surf Inn','4:5','Tote bags and tees for Surf Inn Klaipėda',,{slides:['media/surf-inn-merch-1.png','media/surf-inn-merch-2.png','media/surf-inn-merch-3.png','media/surf-inn-merch-4.png','media/surf-inn-merch-5.png','media/surf-inn-merch-6.png'],poster:'media/surf-inn-merch.jpg'}],
  ['Feminine movement class poster','Graphic design','4:5','Poster for Justė Vaitkevičiūtė’s choreo class at ANT studio',,{slides:['media/feminine-movement-poster.png'],poster:'media/feminine-movement-poster.jpg'}],
- ['Išjaustas potėpis exhibition posters','Graphic design','4283:6057','Poster series for the “Išjaustas potėpis” painting exhibition, 2025',,{slides:['media/isjaustas-potepis-1.png','media/isjaustas-potepis-2.png','media/isjaustas-potepis-3.png','media/isjaustas-potepis-4.png'],poster:'media/isjaustas-potepis.jpg'}],
+ ['“Išjaustas potėpis” exhibition posters','Graphic design','4283:6057','Poster series for the “Išjaustas potėpis” painting exhibition, 2025',,{slides:['media/isjaustas-potepis-1.png','media/isjaustas-potepis-2.png','media/isjaustas-potepis-3.png','media/isjaustas-potepis-4.png'],poster:'media/isjaustas-potepis.jpg'}],
  ['Palanga artist talk poster','Graphic design','4961:7016','Poster for an artist talk at the Palanga Resort Museum, part of the Lithuanian Artists’ Association residency',,{slides:['media/palanga-artist-talk-poster.png'],poster:'media/palanga-artist-talk-poster.jpg'}]];
 const P=ALL.filter(p=>p[4]||p[5]);
 const inG=(g,c)=>g.split('|').includes(c);

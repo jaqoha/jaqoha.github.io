@@ -91,7 +91,7 @@ A light sweeps through the bio at one steady pace. Each word's place is set by t
 
 ## Work items
 
-- Each project: title, groups (Surf Inn, Freelance, Personal, Meta ads, Graphic design; a piece can be in several, written `Main|Other`, main group first and shown under the card), shape, one-line description, optional credit line (shown in white under the description in the player, e.g. "Filmed and edited by me").
+- Each project: title, groups (Surf Inn, Freelance, Personal, Meta ads, Graphic design; a piece can be in several, written `Main|Other`, main group first and shown under the card), shape, one-line description, and a description. For videos the description is only what the user did, e.g. "Edited by me. Partly filmed by me." (list each role separately, so "partly" never seems to cover the editing). Graphic design pieces keep a short description of the piece.
 - Sources: own video file (`{file, poster}`: plays in the page's own minimal player with sound: a pause/play button in the bottom-left corner and one long thin line (played part in `--rec` red, the rest faint). Click the video or press Space to pause, click or drag the line to seek, arrow keys on the line jump 5 s; the controls fade out while playing and the pointer rests. Nothing else (no volume, no fullscreen, no time). The poster is the card thumbnail; preferred: clean player, real thumbnail), YouTube id (YouTube's player) or Instagram post id (Instagram's own embed, which adds its header and footer). Carousels (`{slides:[...], poster}`) open as an Instagram-style carousel: slides edge to edge so designs that cross slides stay seamless; swipe, mouse drag, arrows, dots and keyboard arrows; a small stacked-squares icon marks the card. Image slides are kept as the user's original files. Files live in `media/`, H.264 mp4 with `faststart`. Files the user supplies as H.264 mp4 are only re-wrapped (`-c copy`), never re-encoded (the desktop hero is the user's original video stream, audio removed because it is muted); ProRes masters are re-encoded at CRF 16.
 
 **Keep rule (the user's standing rule): never remove anything that is in the portfolio.** New work is only added. A piece is removed, renamed or replaced only when the user asks for that piece by name; swapping an embed for the user's own file of the same piece keeps the piece. Check the visible list before and after every change.
@@ -119,8 +119,8 @@ Everything stops under `prefers-reduced-motion`.
 
 
 ## Groups (set by the user)
-- Surf Inn (never call it Surfing): all Surf Inn work (Surf Social videos and graphics, Board Kids, Surf Inn logo and merch, New merch). Not the Portugal edit (The first one hurt).
+- Surf Inn (never call it Surfing): all Surf Inn work (Surf Social videos and graphics, Board Kids, Surf Inn logo and merch, Surf Inn merch drop video). Not the Portugal edit (Salt Hours).
 - Freelance: basedspace, 48h vibe hacking, Hanzo, both KNOCK videos.
 - Meta ads: Surf Social recap, Surf Social June 20, Board Kids camp ad, both KNOCK videos.
 - Graphic design: the image pieces (logo, posters, merch photos).
-- Personal: Lithuania, Vilnius – Klaipėda, The first one hurt.
+- Personal: Lithuania, Vilnius – Klaipėda, Salt Hours.
