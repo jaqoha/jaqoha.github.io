@@ -250,7 +250,8 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 .wipe.out{transform:translateY(-100%);border-radius:0 0 40% 40%/0 0 12% 12%;transition:transform .75s var(--ease),border-radius .75s var(--ease)}
 .wipe h3{margin:0;font-size:clamp(56px,11vw,170px);text-align:center;padding:0 16px;opacity:0;transform:translateY(40px);transition:opacity .6s .2s var(--ease),transform .6s .2s var(--ease)}
 .wipe.in h3{opacity:1;transform:none}
-.modal{position:fixed;inset:0;z-index:70;background:var(--black);display:none;place-items:center;padding:max(72px,env(safe-area-inset-top)) var(--side) max(24px,env(safe-area-inset-bottom));overscroll-behavior:contain;overflow:auto}
+/* player: the header sits on the nav's line (same top, same side margins), the media fills everything below it, with one gap above and below */
+.modal{position:fixed;inset:0;z-index:70;background:var(--black);display:none;padding:max(16px,env(safe-area-inset-top)) var(--side) max(var(--mbot),calc(env(safe-area-inset-bottom) + 16px));overscroll-behavior:contain;overflow:hidden;--mgap:clamp(16px,2.4vh,28px);--mbot:clamp(40px,7vh,80px)}/* --mbot: nothing in the player comes lower than this above the bottom edge */
 body.locked{overflow:hidden}
 .modal.on{display:grid;animation:fade .4s var(--ease)}
 /* zoom open: a quick red blob where you tap, then the card grows into the player (iOS style) while the page fades to black */
@@ -266,7 +267,8 @@ body.locked{overflow:hidden}
 /* a water droplet where you tap: a small drop and rings that spread and fade, no colour fill */
 .drop{position:fixed;z-index:90;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;pointer-events:none;border:1.5px solid rgba(237,234,228,.7);box-shadow:inset 0 0 18px rgba(237,234,228,.18);will-change:transform,opacity}
 .drop.core{width:18px;height:18px;margin:-9px 0 0 -9px;border:0;box-shadow:none;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.95),rgba(237,234,228,.35) 60%,transparent 70%)}
-.mbox{width:min(1100px,100%);display:grid;gap:16px}
+.mbox{width:100%;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--mgap)}
+.mstage{container-type:size;display:grid;place-items:start center;min-height:0}
 .mvid iframe{width:100%;height:100%;border:0;border-radius:inherit}
 .multi{position:absolute;top:10px;right:10px;z-index:2;color:#edeae4;filter:drop-shadow(0 1px 3px #0009);pointer-events:none;line-height:0}
 /* carousel (Instagram-style): slides sit edge to edge, so designs that run across slides stay seamless */
@@ -297,18 +299,24 @@ body.locked{overflow:hidden}
 .vline::before,.vline i{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:rgba(237,234,228,.28)}
 .vline i{background:var(--rec);transform-origin:0 50%;transform:scaleX(0)}
 .vline:focus-visible::before{outline:2px solid var(--white);outline-offset:6px}
-.mvid{position:relative;overflow:hidden;border-radius:var(--r-media);background:var(--raised);display:grid;place-items:center;color:var(--mute);font-size:var(--t-small);max-height:76vh;margin:0 auto;width:100%}
-.mtop{display:flex;justify-content:space-between;align-items:center;gap:16px}
-.mtop h3{margin:0;font-size:var(--t-lead)}
-.mtop p{margin:4px 0 0;color:var(--mute)}
+.mvid{position:relative;overflow:hidden;border-radius:var(--r-media);background:var(--raised);display:grid;place-items:center;color:var(--mute);font-size:var(--t-small);max-height:100%;margin:0 auto;width:100%}
+.mtop{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;min-height:44px}
+.mtop .mg{margin:0 0 6px;font:500 var(--t-micro)/1.3 var(--sans);color:var(--mute)}
+.mtop h3{margin:0;font:700 clamp(18px,1.5vw,24px)/1.15 var(--sans);letter-spacing:-.025em}
+.mtop p{margin:6px 0 0;max-width:62ch;font-size:13px;line-height:1.45;color:var(--mute)}
 .mtop p.credit{color:var(--white)}
+.mnote p{margin:0;max-width:62ch;font-size:12px;line-height:1.45;color:var(--mute)}.mnote p.credit{color:var(--white);margin-top:4px}.mnote p:empty{display:none}
+/* phones: only group and title on top, the description sits under the picture, smaller text so the top stays calm */
+@media(max-width:700px){.mbox{grid-template-rows:auto auto auto;align-content:start}.mstage{container-type:normal;display:block}
+.mtop{align-items:center;gap:16px}.mtop .mg{font-size:11px;margin-bottom:3px}.mtop h3{font-size:16px;letter-spacing:-.02em}}
 .mtop p:empty{display:none}
 </style>
 <div class="wipe" id="wipe" aria-hidden="true"><h3 class="disp grain-md" id="wipeT"></h3></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT">
   <div class="mbox">
-    <div class="mtop"><div><h3 class="disp" id="mT"></h3><p id="mS"></p><p class="credit" id="mC"></p></div><button class="btn mag" id="mClose"><span class="bi"><span class="roll" data-roll="Close"></span></span></button></div>
-    <div class="mvid" id="mV">Video plays here</div>
+    <div class="mtop"><div id="mHead"><p class="mg" id="mG"></p><h3 id="mT"></h3><p id="mS"></p><p class="credit" id="mC"></p></div><button class="btn mag" id="mClose"><span class="bi"><span class="roll" data-roll="Close"></span></span></button></div>
+    <div class="mstage"><div class="mvid" id="mV">Video plays here</div></div>
+    <div class="mnote" id="mNote"></div>
   </div>
 </div>
 
@@ -535,7 +543,17 @@ const fly=(el,from,to,back)=>{const sx=from.width/to.width,sy=from.height/to.hei
 const usable=el=>{if(!el||!el.isConnected)return null;const r=el.getBoundingClientRect();return r.width>8&&r.height>8&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth?r:null};
 const slug=i=>'watch-'+P[i][0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');/* ė → e, so links stay readable */
 const lock=on=>{$('#main').inert=on;$('#nav').inert=on;document.body.classList.toggle('locked',on)};
-const show=()=>{$('#ring').classList.remove('big');modal.classList.add('on');lock(true);$('#mClose').focus()};
+/* phones: description under the picture, and the picture as big as fits between the title and the description */
+const phoneMQ=matchMedia('(max-width:700px)');
+function fitPlayer(){const v=$('#mV');if(!v||v.style.aspectRatio==='auto')return;const ar=+v.dataset.ar||16/9,ph=phoneMQ.matches;
+  (ph?$('#mNote'):$('#mHead')).append($('#mS'),$('#mC'));
+  if(!ph){v.style.width=`min(100cqw, calc(100cqh * ${ar}))`;return}
+  if(!modal.classList.contains('on')){v.style.width='100%';return}
+  const cs=getComputedStyle(modal),gap=parseFloat(cs.getPropertyValue('--mgap'))||20,
+    room=innerHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-$('.mtop').offsetHeight-$('#mNote').offsetHeight-gap*2;
+  v.style.width=`min(100%, ${Math.max(120,room)*ar}px)`}
+phoneMQ.addEventListener('change',fitPlayer);addEventListener('resize',()=>{if(modal.classList.contains('on'))fitPlayer()});
+const show=()=>{$('#ring').classList.remove('big');modal.classList.add('on');lock(true);fitPlayer();$('#mClose').focus()};
 /* own video player: pause button bottom-left, one long red line. Click the video or press Space to pause, drag the line to seek. */
 let vpToggle=null;
 const player=(src,poster,t)=>`<div class="vp"><video src="${src}" poster="${poster||''}" autoplay playsinline preload="auto" aria-label="${t}"></video>
@@ -668,12 +686,12 @@ async function waterScreen(x,y,{T=950,keep=null,onStart}={}){if(still)return fal
 const cssWobble=el=>el&&el.animate&&el.animate([{transform:'scale(1)'},{transform:'scale(1.05,1.04)',offset:.25},{transform:'scale(.985,.99)',offset:.55},{transform:'scale(1.008)',offset:.8},{transform:'scale(1)'}],{duration:460,easing:'cubic-bezier(.45,0,.55,1)',composite:'add'});
 const posterOf=el=>{if(!el)return null;const b=getComputedStyle(el.querySelector('.media')||el).backgroundImage;const m=b&&b.match(/url\(["']?(.*?)["']?\)/);return m?m[1]:null};
 function open(i,fromUrl){if(closing)return;const p=P[i];last=document.activeElement;$('#wipeT').textContent=p[0];
-  $('#mT').textContent=p[0];$('#mS').textContent=p[3];$('#mC').textContent=(p[5]&&p[5].credit)||'';
+  $('#mT').textContent=p[0];$('#mG').textContent=p[1].split('|').join(' · ');$('#mS').textContent=p[3];$('#mC').textContent=(p[5]&&p[5].credit)||'';
   const v=$('#mV'),[rw,rh]=p[2].split(':').map(Number),ig=p[5]&&p[5].ig,file=p[5]&&p[5].file,sl=p[5]&&p[5].slides;
   if(ig){/* Instagram's own player: fixed width, its header and footer add about 170px to the video's height */
     const w=Math.min(420,innerWidth-32);v.style.aspectRatio='auto';v.style.width=w+'px';v.style.height=Math.round(w*rh/rw+170)+'px';v.style.background='#fff'}
   /* every other player box is exactly the piece's shape, as big as fits, so the video and its line never sit on black bars */
-  else{v.style.background='';v.style.aspectRatio=ratio(p[2]);v.style.width=`min(100%, calc(70vh * ${rw} / ${rh}))`;v.style.height='auto'}
+  else{v.style.background='';v.style.aspectRatio=ratio(p[2]);v.dataset.ar=rw/rh;v.style.height='auto';fitPlayer()}
   const build=()=>{v.innerHTML=sl?carousel(p):file?player(file,p[5].poster,p[0]):ig?`<iframe src="https://www.instagram.com/p/${ig}/embed/" title="${p[0]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen scrolling="no"></iframe>`:p[4]?`<iframe src="https://www.youtube-nocookie.com/embed/${p[4]}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="${p[0]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`:'Video plays here';
     if(sl)wireCarousel(v.querySelector('.car'));if(file)wirePlayer(v.querySelector('.vp'));};
   const defer=(CUT==='auge'||CUT==='zoom')&&!still&&!fromUrl;if(!defer)build();

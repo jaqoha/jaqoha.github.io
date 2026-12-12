@@ -132,6 +132,13 @@ Everything stops under `prefers-reduced-motion`.
 
 - Never nest 3D layers on the wall (preserve-3d with translateZ on hover): Safari and some GPUs slice them into torn pieces. One flat 3D surface; tiles lift with scale.
 
+## Player layout (set with the user)
+- Header on the nav's line: same top and side margins as the nav; Close sits where "Let's talk" is.
+- Header text, top to bottom: groups in micro grey (12px, "Graphic design · Surf Inn"), title in Inter 700 (18 to 24px), description in 13px grey (max 62ch), credit in white.
+- The picture or video starts one gap (`--mgap`, 16 to 28px) under the header and is as big as fits, centred.
+- Bottom rule: nothing in the player comes lower than `--mbot` (40 to 80px, 7% of the screen height) above the bottom edge, on desktop and phones.
+- Phones (up to 700px): only group (11px) and title (16px) on top; description and credit go under the picture (12px); the picture fills the room between them.
+
 ## Quick preview
 - Preview link (Claude artifact, updates in seconds, before pushing): https://claude.ai/artifact/PEF1nxbs7FSyP3Y9VPcwH9 (slug b4025b12-cf34-43f0-b089-a9b2f90b3718). Publish only index.html (with a claude:search meta) and fluid.js after each change; media is already there.
 - Limits: one artifact holds 256 MiB and a file 32 MiB, so the big videos (over 32 MiB) and the Palanga PNG are not in it; YouTube pictures and embeds are blocked there. Thumbnails, slides, the small videos and all animations work. The live site stays the real check.
