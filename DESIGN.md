@@ -139,6 +139,10 @@ Everything stops under `prefers-reduced-motion`.
 - Bottom rule: nothing in the player comes lower than `--mbot` (40 to 80px, 7% of the screen height) above the bottom edge, on desktop and phones.
 - Phones (up to 700px): only group (11px) and title (16px) on top; description and credit go under the picture (12px); the picture fills the room between them. On phones the gap above the picture is about double (gap plus 14 to 22px), the gap under it stays one gap.
 
+## Site text (set with the user)
+- About text: two paragraphs, video and design work first, then Surf Inn. Red highlights only on "Surf Inn" and "sold out"; no other highlights (client names stay plain).
+- Tone: smooth, professional, not boastful (avoid "me, mine, by me"), no sales words, no prices. Rewritten with the humanizer skill.
+
 ## Quick preview
 - Preview link (Claude artifact, updates in seconds, before pushing): https://claude.ai/artifact/PEF1nxbs7FSyP3Y9VPcwH9 (slug b4025b12-cf34-43f0-b089-a9b2f90b3718). Publish only index.html (with a claude:search meta) and fluid.js after each change; media is already there.
 - Limits: one artifact holds 256 MiB and a file 32 MiB, so the big videos (over 32 MiB) and the Palanga PNG are not in it; YouTube pictures and embeds are blocked there. Thumbnails, slides, the small videos and all animations work. The live site stays the real check.

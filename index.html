@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a09">
-<title>Jokūbas Vaitkevičius · Video Editor</title>
-<meta name="description" content="Jokūbas Vaitkevičius (Jaqoha): video editor and graphic designer from Lithuania. YouTube videos, Reels, TikToks and Meta ads that stop the scroll.">
+<title>Jokūbas Vaitkevičius · Filmmaker, editor and designer</title>
+<meta name="description" content="Jokūbas Vaitkevičius (Jaqoha), a filmmaker, editor and designer from Lithuania. He shoots, edits and designs YouTube videos, Reels, TikToks and Meta ads, and co-runs Surf Inn in Klaipėda.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jaqoha.github.io/">
-<meta property="og:title" content="Jaqoha · Jokūbas Vaitkevičius, video editor">
-<meta property="og:description" content="Cuts so tight your thumb forgets to scroll. YouTube videos, Reels, TikToks and Meta ads.">
+<meta property="og:title" content="Jaqoha · Jokūbas Vaitkevičius, filmmaker, editor and designer">
+<meta property="og:description" content="Cuts so tight your thumb forgets to scroll. I shoot, edit and design YouTube videos, Reels, TikToks and Meta ads.">
 <meta property="og:image" content="https://jaqoha.github.io/media/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -147,7 +147,7 @@ nav.solid::before{opacity:0}
     <h1 class="name disp grain" id="name" aria-label="Jaqoha" translate="no"><span aria-hidden="true">J</span><span aria-hidden="true" style="animation-delay:.07s">A</span><span aria-hidden="true" style="animation-delay:.14s">Q</span><span aria-hidden="true" style="animation-delay:.21s">O</span><span aria-hidden="true" style="animation-delay:.28s">H</span><span aria-hidden="true" style="animation-delay:.35s">A</span><span class="nfill" aria-hidden="true"><span>J</span><span>A</span><span>Q</span><span>O</span><span>H</span><span>A</span></span></h1>
     <div class="hrow">
       <p class="hline disp">Cuts so tight your thumb <span class="red">forgets to scroll.</span></p>
-      <p class="hmeta"><b>Jokūbas Vaitkevičius</b>Video editor and graphic designer<br>Vilnius, Klaipėda or remote</p>
+      <p class="hmeta"><b>Jokūbas Vaitkevičius</b>Filmmaker, editor and designer<br>Vilnius, Klaipėda or remote</p>
     </div>
   </div>
 </header>
@@ -155,19 +155,25 @@ nav.solid::before{opacity:0}
 <style>
 .about{padding:var(--section) var(--side);max-width:1400px;margin:0 auto}
 .bio{font-size:var(--t-bio);margin:0;max-width:24ch;line-height:1.08;font-weight:800;letter-spacing:-.045em}
+.bio p{margin:0}.bio p+p{margin-top:.7em}
 .bio .w{opacity:.14}
 .bio .w.hl{transition:color .4s}
 .bio .w.hl.on{color:var(--rec);font-style:italic}
 .facts{margin:clamp(48px,8vh,96px) 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));column-gap:40px}
 .facts div{display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);font-size:15px}
-.facts dt{color:var(--mute)}.facts dd{margin:0;font-weight:500;text-align:right}
+.facts dt{color:var(--mute);white-space:nowrap}.facts dd{margin:0;font-weight:500;text-align:right}
 </style>
 <section class="about" id="about" aria-label="About">
-  <p class="bio disp" id="bio" lang="en">I’m Jokūbas. I make videos that stop the scroll: sharp hooks, clean pacing, custom motion and sound that makes every cut land. I’ve edited for basedcollective, KNOCK, Hanzo and Minea, and a few of my videos with a tiny ad budget sold out an event for our surf school.</p>
+  <div class="bio disp" id="bio" lang="en">
+    <p>I’m Jokūbas, a filmmaker and graphic designer. I make videos from the first idea to the final cut: I shoot, direct, voice and edit them. Along the way I’ve made Meta ads and sales videos for basedcollective, KNOCK, Hanzo and Minea.</p>
+    <p>The other half of my work is Surf Inn, the surf school my family and I run in Klaipėda. I’m an ISA Level 2 coach there, and I create everything we put out, from the posters and merch to the ads that have sold out our events.</p>
+  </div>
   <dl class="facts">
+    <div><dt>What I do</dt><dd>Filming, directing, voiceover, editing, graphic and motion design</dd></div>
+    <div><dt>Surf coach</dt><dd>ISA Level 2, Surf Inn</dd></div>
     <div><dt>Editing since</dt><dd>2020</dd></div>
     <div><dt>Main tool</dt><dd>DaVinci Resolve</dd></div>
-    <div><dt>Also</dt><dd>Premiere, After Effects, Photoshop</dd></div>
+    <div><dt>Other tools</dt><dd>Premiere, After Effects, Photoshop</dd></div>
     <div><dt>Formats</dt><dd>YouTube, Reels, TikTok, Meta ads</dd></div>
     <div><dt>Languages</dt><dd>Lithuanian, English</dd></div>
     <div><dt>Waves caught</dt><dd>Lost count</dd></div>
@@ -491,7 +497,9 @@ if(fine&&!still){const sc=document.createElement('script');sc.src='fluid.js';sc.
 addEventListener('scroll',()=>$('#nav').classList.toggle('solid',scrollY>innerHeight*.7),{passive:true});
 
 /* bio reveals word by word with scroll */
-const bio=$('#bio');const HL=['sold','out'],BRANDS=['basedcollective,','KNOCK,','Hanzo','Minea,'];bio.innerHTML=bio.textContent.split(' ').map(w=>`<span class="w${HL.includes(w)?' hl':''}"${BRANDS.includes(w)?' translate="no"':''}>${w}</span>`).join(' ');
+const bio=$('#bio');/* red only on Surf Inn and sold out */
+const HL=['Surf','Inn,','sold','out'],CLIENTS=['basedcollective,','KNOCK,','Hanzo','Minea.'],BRANDS=[...CLIENTS,'Surf','Inn,'];bio.querySelectorAll('p').forEach(p=>p.innerHTML=p.textContent.trim().split(' ').map(w=>{const t=HL.includes(w)&&/[,.]$/.test(w)?w.slice(-1):'',v=t?w.slice(0,-1):w;/* a comma after a red word stays white */
+  return `<span class="w${HL.includes(w)?' hl':''}"${BRANDS.includes(w)?' translate="no"':''}>${v}</span>${t?`<span class="w">${t}</span>`:''}`}).join(' '));
 /* A light sweeps through the text at one steady pace: each word's place is set by how many letters
    come before it, the sweep has a soft edge a few words wide, and it moves at a constant speed
    toward where the scroll says it should be (so uneven scrolling does not make it speed up or slow down). */
