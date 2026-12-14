@@ -141,6 +141,7 @@ Everything stops under `prefers-reduced-motion`.
 
 ## Site text (set with the user)
 - About text: two paragraphs, video and design work first, then Surf Inn. Red highlights only on "Surf Inn" and "sold out"; no other highlights (client names stay plain).
+- The about text and the facts list together must fit one desktop screen (checked from 1280×720 to 1920×1080): the text size follows the screen height too, `clamp(28px,min(4.4vw,4.9vh),64px)`, 30ch wide.
 - Tone: smooth, professional, not boastful (avoid "me, mine, by me"), no sales words, no prices. Rewritten with the humanizer skill.
 
 ## Quick preview
