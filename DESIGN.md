@@ -16,7 +16,7 @@ white like subtitles, red like REC: the accent that marks what matters.
 | `--line` | `#262626` | Dividers and outlines. |
 | `--white` | `#EDEAE4` | Text, primary button fill, focus ring. Warm subtitle white. |
 | `--mute` | `#8C8882` | Secondary text and captions (6.0:1 on the background). |
-| `--rec` | `#2F8CFF` | The accent: the cut wipe, the name's liquid hover fill, primary buttons, the cursor dot, and red italic accent words (hero line, "r" in Work, "hit", "sold out" in the bio, name letters on hover). | Azure since Dec 2026 (the user chose it from six blues; it was red #FF3B30). The variable keeps its old name.
+| `--rec` | `#FAC72C` | The accent: the cut wipe, the name's liquid hover fill, primary buttons, the cursor dot, and red italic accent words (hero line, "r" in Work, "hit", "sold out" in the bio, name letters on hover). | Surf Inn yellow since 14 Dec 2026, taken from the Surf Inn posters and logo (before: azure #2F8CFF, first red #FF3B30). The variable keeps its old name.
 
 No gradients as decoration. The only gradient is the dark fade that keeps text readable over video.
 
@@ -27,7 +27,7 @@ One family: **Inter** (free, Google Fonts), variable weights 400 to 900 plus ita
 - Display (`.disp`): Inter Black 900, letter-spacing -0.06em, line height 0.92. Squeezed tight like a title card. Used for the name, the logo, section titles and the cut wipe.
 - Lead and bio: Inter 800, letter-spacing -0.04em. Clean, no grain.
 - Text: Inter 400/500 at normal spacing.
-- Accent words (`.red`): azure Inter Black italic (class still called `.red`). Once per section at most.
+- Accent words (`.red`): yellow Inter Black italic (class still called `.red`). Once per section at most.
 
 **Grain** (the Photoshop Dissolve + Gaussian blur look) is a live SVG filter, so text stays real and sharp at any size:
 - `.grain` (`#grain-lg`): the name only. Displacement 7, blur 0.7.
@@ -57,11 +57,11 @@ Page side padding: max(4vw, 16px). Content width: 1400px. Section spacing: clamp
 
 ## Components
 
-- **Primary button**: azure fill, near-black text (white on azure fails contrast: 3.3:1). Hover (Griflan liquid): white liquid starts leaking in from the edge as the cursor approaches, pours in behind the cursor, throws off streaks that keep their momentum and drip down, then fills the button. On leave it drains toward the exit. Where the liquid covers the text, the text turns red (a masked white copy of the button sits on top). No movement of the button itself.
+- **Primary button**: yellow fill, near-black text. Hover (Griflan liquid): white liquid starts leaking in from the edge as the cursor approaches, pours in behind the cursor, throws off streaks that keep their momentum and drip down, then fills the button. On leave it drains toward the exit. Where the liquid covers the text, the text turns red (a masked white copy of the button sits on top). No movement of the button itself.
 - **Secondary button**: white outline, white text. Hover: the same white liquid, with black text inside it.
 - **Filter**: secondary button; the selected one is filled white.
 - **Focus**: 2px white ring, 3px offset, on every control.
-- **Cursor** (mouse only): a small azure dot. Over a video or design card a round glass bubble (iOS-style frosted glass: backdrop blur 8px, saturate 180%, soft top highlight, no outline) fades and grows in around it, trailing slightly, with "Watch" or "View" in white; the dot hides inside it. Hidden over buttons and links.
+- **Cursor** (mouse only): a small yellow dot. Over a video or design card a round glass bubble (iOS-style frosted glass: backdrop blur 8px, saturate 180%, soft top highlight, no outline) fades and grows in around it, trailing slightly, with "Watch" or "View" in white; the dot hides inside it. Hidden over buttons and links.
 - **Work card**: media frame, title and category under it. On hover the card lifts 6px, swings left and right with the cursor (rotateY, with inertia) and the image zooms to 1.05 inside the frame. Left-right only: an up-down tilt pushes the image out of its frame. No format tags.
 - **Name hover** (Griflan liquid): letters never move. Starts only when the cursor is on the letters themselves. The liquid engine reveals a copy of the name in the site red (`--rec`), solid, crisp edges, no glow. It pours in, streaks and drips, and drains out on leave.
 - **Hero layout**: the name sits bottom-left and spans about 62% of the width on desktop (full width on phones). No viewfinder, no divider line.

@@ -25,7 +25,7 @@
    video black, subtitle white, red only for REC and the cut. */
 :root{
   color-scheme:dark;
-  --black:#0b0a09;--raised:#161413;--line:#282624;--white:#edeae4;--mute:#8c8882;--rec:#2f8cff;
+  --black:#0b0a09;--raised:#161413;--line:#282624;--white:#edeae4;--mute:#8c8882;--rec:#fac72c;
   --display:'Inter',system-ui,sans-serif;--sans:'Inter',system-ui,sans-serif;
   --t-name:clamp(72px,14.5vw,300px);--t-title:clamp(64px,12vw,180px);--t-bio:clamp(30px,4.4vw,64px);--t-lead:clamp(24px,3vw,40px);--t-small:14px;--t-micro:12px;
   --side:max(4vw,16px,env(safe-area-inset-left),env(safe-area-inset-right));--section:clamp(80px,14vh,160px);--r-media:6px;
@@ -469,7 +469,7 @@ const liquids=[];
 const letters=$$('#name > span:not(.nfill)');
 /* letter boxes trimmed to the capital height, so empty space above and beside the name does nothing */
 const onLetters=(cx,cy)=>letters.some(l=>{const b=l.getBoundingClientRect(),t=b.height*.14,u=b.height*.1;return cx>=b.left&&cx<=b.right&&cy>=b.top+t&&cy<=b.bottom-u});
-const RED=getComputedStyle(document.documentElement).getPropertyValue('--rec').trim()||'#2f8cff';
+const RED=getComputedStyle(document.documentElement).getPropertyValue('--rec').trim()||'#fac72c';
 /* desktop: real fluid simulation (fluid.js, WebGL2). Phones never load it. */
 function useFluid(){
   $('.nfill').remove();
@@ -478,7 +478,7 @@ function useFluid(){
   /* the name: the canvas draws the letters (white, red where the liquid is) from one shape, so they always line up */
   const ns=JQFluid.attach(name,{host:name,hit:onLetters,reach:0,force:9,trail:.55,trailR:h=>h*.2,pour:3.2,stir:60,exitPush:1.2,fillR:(w,h)=>h*.85,fillTime:.9,curl:30,velKeep:.99,inkKeep:1,inkDrain:.99,drainTime:1.1,suck:9,drainR:(w,h)=>w*.9,lo:.3,hi:.4,
     sig:()=>{const r=name.getBoundingClientRect();return getComputedStyle(name).fontSize+letters.map(l=>{const b=l.getBoundingClientRect();return Math.round((b.left-r.left)*2)+','+Math.round((b.top-r.top)*2)}).join('|')},
-    solid:{pad:16,grain:2.6,base:rgb('#edeae4'),top:rgb(RED.length===7?RED:'#2f8cff'),onReady(){name.classList.add('gl')},onLost(){name.classList.remove('gl')}},
+    solid:{pad:16,grain:2.6,base:rgb('#edeae4'),top:rgb(RED.length===7?RED:'#fac72c'),onReady(){name.classList.add('gl')},onLost(){name.classList.remove('gl')}},
     paint(ctx,r){const fs=parseFloat(getComputedStyle(name).fontSize);ctx.font=`900 ${fs}px Inter`;ctx.fillStyle='#fff';const m=ctx.measureText('H'),asc=m.fontBoundingBoxAscent,desc=m.fontBoundingBoxDescent;
       letters.forEach(l=>{const b=l.getBoundingClientRect();ctx.fillText(l.textContent,b.left-r.left,b.top-r.top+(b.height-(asc+desc))/2+asc)})}});
   /* take over only once the intro has finished and the font is ready */
