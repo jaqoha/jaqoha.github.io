@@ -25,7 +25,7 @@
    video black, subtitle white, red only for REC and the cut. */
 :root{
   color-scheme:dark;
-  --black:#0b0a09;--raised:#161413;--line:#282624;--white:#edeae4;--mute:#8c8882;--rec:#ff3b30;
+  --black:#0b0a09;--raised:#161413;--line:#282624;--white:#edeae4;--mute:#8c8882;--rec:#2f8cff;
   --display:'Inter',system-ui,sans-serif;--sans:'Inter',system-ui,sans-serif;
   --t-name:clamp(72px,14.5vw,300px);--t-title:clamp(64px,12vw,180px);--t-bio:clamp(30px,4.4vw,64px);--t-lead:clamp(24px,3vw,40px);--t-small:14px;--t-micro:12px;
   --side:max(4vw,16px,env(safe-area-inset-left),env(safe-area-inset-right));--section:clamp(80px,14vh,160px);--r-media:6px;
@@ -71,11 +71,17 @@ main:focus{outline:none}
 
 <style>
 .cur,.ring{position:fixed;left:0;top:0;pointer-events:none;z-index:90;display:none;will-change:transform}
-.cur{width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--rec)}
-.ring{width:90px;height:90px;margin:-45px 0 0 -45px;place-items:center}
-.ring i{position:absolute;inset:0;border-radius:50%;border:1px solid #edeae280;transform:scale(.4);transition:transform .55s var(--ease),background .4s,border-color .4s}
-.ring b{position:relative;font:500 var(--t-micro) var(--sans);color:var(--black);opacity:0;transform:scale(.5);transition:opacity .3s,transform .45s var(--spring)}
-.ring.big i{transform:scale(1);background:var(--white);border-color:var(--white)}
+.cur{width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--rec);transition:opacity .3s}
+.cur.in{opacity:0}
+/* glass bubble (iOS style): no outline; over a card it fades and grows in, the work shows through it blurred */
+.ring{width:104px;height:104px;margin:-52px 0 0 -52px;place-items:center}
+.ring i{position:absolute;inset:0;border-radius:50%;opacity:0;transform:scale(.35);
+  background:radial-gradient(120% 100% at 30% 18%,#ffffff40,#ffffff0d 55%,#ffffff08);
+  -webkit-backdrop-filter:blur(8px) saturate(180%) brightness(1.12);backdrop-filter:blur(8px) saturate(180%) brightness(1.12);
+  box-shadow:inset 0 1px 1px #ffffff66,inset 0 -1px 2px #00000026,inset 0 0 18px #ffffff14,0 10px 30px #00000040;
+  transition:transform .6s var(--ease),opacity .45s var(--ease)}
+.ring b{position:relative;font:500 var(--t-small) var(--sans);color:#fff;text-shadow:0 1px 8px #0006;opacity:0;transform:scale(.7);transition:opacity .35s .08s,transform .5s var(--ease) .05s}
+.ring.big i{transform:scale(1);opacity:1}
 .ring.big b{opacity:1;transform:none}
 .ring.hide i{transform:scale(0)}
 @media (hover:hover) and (pointer:fine){body.cc,body.cc a,body.cc button{cursor:none}body.cc .cur{display:block}body.cc .ring{display:grid}}
@@ -133,7 +139,7 @@ nav.solid::before{opacity:0}
 .red{color:var(--rec);font-style:italic;padding-right:.04em}
 @keyframes up{to{transform:none}}
 .hrow{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;opacity:0;animation:fade 1s .9s var(--ease) forwards}
-.hline{font-size:var(--t-lead);max-width:22ch;margin:0;line-height:1.05;font-weight:800;letter-spacing:-.04em}
+.hline{font-size:clamp(20px,2.4vw,32px);max-width:30ch;margin:0;line-height:1.05;font-weight:800;letter-spacing:-.04em}
 .hmeta{color:var(--mute);font-size:var(--t-small);text-align:right;margin:0}
 .hmeta b{color:var(--white);font-weight:500;display:block}
 @keyframes fade{to{opacity:1}}
@@ -146,7 +152,7 @@ nav.solid::before{opacity:0}
   <div class="hcap">
     <h1 class="name disp grain" id="name" aria-label="Jaqoha" translate="no"><span aria-hidden="true">J</span><span aria-hidden="true" style="animation-delay:.07s">A</span><span aria-hidden="true" style="animation-delay:.14s">Q</span><span aria-hidden="true" style="animation-delay:.21s">O</span><span aria-hidden="true" style="animation-delay:.28s">H</span><span aria-hidden="true" style="animation-delay:.35s">A</span><span class="nfill" aria-hidden="true"><span>J</span><span>A</span><span>Q</span><span>O</span><span>H</span><span>A</span></span></h1>
     <div class="hrow">
-      <p class="hline disp">Cuts so tight your thumb <span class="red">forgets to scroll.</span></p>
+      <p class="hline disp">Cuts so tight<br><span class="red">your thumb forgets to scroll.</span></p>
       <p class="hmeta"><b>Jokūbas Vaitkevičius</b>Filmmaker and graphic designer<br>Vilnius, Klaipėda or remote (or in the water)</p>
     </div>
   </div>
@@ -463,7 +469,7 @@ const liquids=[];
 const letters=$$('#name > span:not(.nfill)');
 /* letter boxes trimmed to the capital height, so empty space above and beside the name does nothing */
 const onLetters=(cx,cy)=>letters.some(l=>{const b=l.getBoundingClientRect(),t=b.height*.14,u=b.height*.1;return cx>=b.left&&cx<=b.right&&cy>=b.top+t&&cy<=b.bottom-u});
-const RED=getComputedStyle(document.documentElement).getPropertyValue('--rec').trim()||'#ff3b30';
+const RED=getComputedStyle(document.documentElement).getPropertyValue('--rec').trim()||'#2f8cff';
 /* desktop: real fluid simulation (fluid.js, WebGL2). Phones never load it. */
 function useFluid(){
   $('.nfill').remove();
@@ -472,7 +478,7 @@ function useFluid(){
   /* the name: the canvas draws the letters (white, red where the liquid is) from one shape, so they always line up */
   const ns=JQFluid.attach(name,{host:name,hit:onLetters,reach:0,force:9,trail:.55,trailR:h=>h*.2,pour:3.2,stir:60,exitPush:1.2,fillR:(w,h)=>h*.85,fillTime:.9,curl:30,velKeep:.99,inkKeep:1,inkDrain:.99,drainTime:1.1,suck:9,drainR:(w,h)=>w*.9,lo:.3,hi:.4,
     sig:()=>{const r=name.getBoundingClientRect();return getComputedStyle(name).fontSize+letters.map(l=>{const b=l.getBoundingClientRect();return Math.round((b.left-r.left)*2)+','+Math.round((b.top-r.top)*2)}).join('|')},
-    solid:{pad:16,grain:2.6,base:rgb('#edeae4'),top:rgb(RED.length===7?RED:'#ff3b30'),onReady(){name.classList.add('gl')},onLost(){name.classList.remove('gl')}},
+    solid:{pad:16,grain:2.6,base:rgb('#edeae4'),top:rgb(RED.length===7?RED:'#2f8cff'),onReady(){name.classList.add('gl')},onLost(){name.classList.remove('gl')}},
     paint(ctx,r){const fs=parseFloat(getComputedStyle(name).fontSize);ctx.font=`900 ${fs}px Inter`;ctx.fillStyle='#fff';const m=ctx.measureText('H'),asc=m.fontBoundingBoxAscent,desc=m.fontBoundingBoxDescent;
       letters.forEach(l=>{const b=l.getBoundingClientRect();ctx.fillText(l.textContent,b.left-r.left,b.top-r.top+(b.height-(asc+desc))/2+asc)})}});
   /* take over only once the intro has finished and the font is ready */
@@ -527,7 +533,7 @@ cards.forEach(c=>{c.k.addEventListener('pointermove',e=>{if(e.pointerType!=='mou
 const cur=$('#cur'),ring=$('#ring'),ringT=ring.querySelector('b');let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
 if(fine&&!still){document.body.classList.add('cc');
   addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;const tg=e.target instanceof Element?e.target:null;
-    const onWork=tg&&tg.closest('.card,.tile');ring.classList.toggle('big',!!onWork);if(onWork){const it=P[onWork.dataset.i];ringT.textContent=it&&it[5]&&it[5].slides?'View':'Watch'}ring.classList.toggle('hide',!onWork&&!!(tg&&tg.closest('.btn,a')))})}
+    const onWork=tg&&tg.closest('.card,.tile');ring.classList.toggle('big',!!onWork);cur.classList.toggle('in',!!onWork);if(onWork){const it=P[onWork.dataset.i];ringT.textContent=it&&it[5]&&it[5].slides?'View':'Watch'}ring.classList.toggle('hide',!onWork&&!!(tg&&tg.closest('.btn,a')))})}
 
 function frame(){
   t+=.016;
@@ -564,7 +570,7 @@ function fitPlayer(){const v=$('#mV');if(!v||v.style.aspectRatio==='auto')return
     room=innerHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-$('.mtop').offsetHeight-$('#mNote').offsetHeight-gap*2-(parseFloat(getComputedStyle($('.mstage')).marginTop)||0);
   v.style.width=`min(100%, ${Math.max(120,room)*ar}px)`}
 phoneMQ.addEventListener('change',fitPlayer);addEventListener('resize',()=>{if(modal.classList.contains('on'))fitPlayer()});
-const show=()=>{$('#ring').classList.remove('big');modal.classList.add('on');lock(true);fitPlayer();$('#mClose').focus()};
+const show=()=>{$('#ring').classList.remove('big');$('#cur').classList.remove('in');modal.classList.add('on');lock(true);fitPlayer();$('#mClose').focus()};
 /* own video player: pause button bottom-left, one long red line. Click the video or press Space to pause, drag the line to seek. */
 let vpToggle=null;
 const player=(src,poster,t)=>`<div class="vp"><video src="${src}" poster="${poster||''}" autoplay playsinline preload="auto" aria-label="${t}"></video>
