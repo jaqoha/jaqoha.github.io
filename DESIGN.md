@@ -137,7 +137,7 @@ Everything stops under `prefers-reduced-motion`.
 - Header text, top to bottom: groups in micro grey (12px, "Graphic design · Surf Inn"), title in Inter 700 (18 to 24px), description in 13px grey (max 62ch), credit in white.
 - The picture or video starts one gap (`--mgap`, 16 to 28px) under the header and is as big as fits, centred.
 - Bottom rule: nothing in the player comes lower than `--mbot` (40 to 80px, 7% of the screen height) above the bottom edge, on desktop and phones.
-- Phones (up to 700px): only group (11px) and title (16px) on top; description and credit go under the picture (12px); the picture fills the room between them. On phones the gap above the picture is about double (gap plus 14 to 22px), the gap under it stays one gap.
+- Phones (up to 700px): only group (11px) and title (16px) on top; description and credit go under the picture (12px); the picture fills the room between them. On phones the gap above the picture is about double (gap plus 14 to 22px), the gap under it stays one gap. The picture and description sit in the middle of the room under the title (equal space above and below), never pushed to the top.
 
 ## Site text (set with the user)
 - About text: two paragraphs, video and design work first, then Surf Inn. Red highlights only on "Surf Inn" and "sold out"; no other highlights (client names stay plain).

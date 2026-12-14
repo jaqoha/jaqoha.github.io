@@ -319,7 +319,7 @@ body.locked{overflow:hidden}
 .mtop p.credit{color:var(--white)}
 .mnote p{margin:0;max-width:62ch;font-size:12px;line-height:1.45;color:var(--mute)}.mnote p.credit{color:var(--white);margin-top:4px}.mnote p:empty{display:none}
 /* phones: only group and title on top, the description sits under the picture, smaller text so the top stays calm */
-@media(max-width:700px){.mbox{grid-template-rows:auto auto auto;align-content:start}.mstage{container-type:normal;display:block;margin-top:clamp(14px,2.4vh,22px)}
+@media(max-width:700px){.mbox{display:flex;flex-direction:column}.mstage{container-type:normal;display:block;margin-top:auto;padding-top:clamp(14px,2.4vh,22px)}.mnote{margin-bottom:auto}/* phones: picture and description sit in the middle of the room under the title */
 .mtop{align-items:center;gap:16px}.mtop .mg{font-size:11px;margin-bottom:3px}.mtop h3{font-size:16px;letter-spacing:-.02em}}
 .mtop p:empty{display:none}
 </style>
@@ -567,7 +567,7 @@ function fitPlayer(){const v=$('#mV');if(!v||v.style.aspectRatio==='auto')return
   if(!ph){v.style.width=`min(100cqw, calc(100cqh * ${ar}))`;return}
   if(!modal.classList.contains('on')){v.style.width='100%';return}
   const cs=getComputedStyle(modal),gap=parseFloat(cs.getPropertyValue('--mgap'))||20,
-    room=innerHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-$('.mtop').offsetHeight-$('#mNote').offsetHeight-gap*2-(parseFloat(getComputedStyle($('.mstage')).marginTop)||0);
+    room=innerHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-$('.mtop').offsetHeight-$('#mNote').offsetHeight-gap*2-(parseFloat(getComputedStyle($('.mstage')).paddingTop)||0);
   v.style.width=`min(100%, ${Math.max(120,room)*ar}px)`}
 phoneMQ.addEventListener('change',fitPlayer);addEventListener('resize',()=>{if(modal.classList.contains('on'))fitPlayer()});
 const show=()=>{$('#ring').classList.remove('big');$('#cur').classList.remove('in');modal.classList.add('on');lock(true);fitPlayer();$('#mClose').focus()};
