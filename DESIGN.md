@@ -57,7 +57,7 @@ Page side padding: max(4vw, 16px). Content width: 1400px. Section spacing: clamp
 
 ## Components
 
-- **Primary button**: yellow fill, near-black text. Hover (Griflan liquid): white liquid starts leaking in from the edge as the cursor approaches, pours in behind the cursor, throws off streaks that keep their momentum and drip down, then fills the button. On leave it drains toward the exit. Where the liquid covers the text, the text turns red (a masked white copy of the button sits on top). No movement of the button itself.
+- **Primary button**: yellow fill, near-black text. On hover the text stays black (yellow on the cream fill can't be read). Hover (Griflan liquid): white liquid starts leaking in from the edge as the cursor approaches, pours in behind the cursor, throws off streaks that keep their momentum and drip down, then fills the button. On leave it drains toward the exit. Where the liquid covers the text, the text turns red (a masked white copy of the button sits on top). No movement of the button itself.
 - **Secondary button**: white outline, white text. Hover: the same white liquid, with black text inside it.
 - **Filter**: secondary button; the selected one is filled white.
 - **Focus**: 2px white ring, 3px offset, on every control.

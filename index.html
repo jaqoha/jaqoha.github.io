@@ -54,7 +54,7 @@ main:focus{outline:none}
 /* liquid fill (Griflan): a white copy of the button sits on top and is revealed by a liquid mask (script: Liquid) */
 .bfill{position:absolute;inset:-1px;display:flex;align-items:center;justify-content:center;border-radius:inherit;background:var(--white);color:var(--black);pointer-events:none;-webkit-mask-image:linear-gradient(#0000,#0000);mask-image:linear-gradient(#0000,#0000)}
 .btn.primary{background:var(--rec);border-color:var(--rec);color:var(--black)}
-.btn.primary .bfill{color:var(--rec)}
+.btn.primary .bfill{color:var(--black)}
 .btn.quiet{border-color:#ffffff38}
 .btn[aria-pressed=true]{background:var(--white);color:var(--black);border-color:var(--white)}
 .btn{transition:transform .5s var(--spring)}
@@ -487,7 +487,7 @@ function useFluid(){
   $$('.btn').forEach(btn=>JQFluid.attach(btn,{reach:40,force:6,trail:.6,trailR:h=>h*.55,pour:4,stir:40,exitPush:1.4,fillR:(w,h)=>Math.max(w,h)*.85,fillTime:.7,curl:22,velKeep:.99,inkKeep:1,inkDrain:.99,drainTime:.9,suck:10,lo:.3,hi:.42,
     paint(ctx,r,w,h){const cs=getComputedStyle(btn),bi=btn.querySelector('.bi').getBoundingClientRect(),lab=btn.querySelector('[data-roll]').dataset.roll;
       ctx.fillStyle='#edeae4';ctx.fillRect(0,0,w,h);ctx.font=`${cs.fontWeight} ${parseFloat(cs.fontSize)}px Inter`;ctx.textBaseline='middle';
-      ctx.fillStyle=btn.classList.contains('primary')?RED:'#000';ctx.fillText(lab,bi.left-r.left,bi.top-r.top+bi.height/2)}}));
+      ctx.fillStyle='#000';ctx.fillText(lab,bi.left-r.left,bi.top-r.top+bi.height/2)}}));
 }
 /* fallback for computers without WebGL2: the lighter CSS-mask liquid */
 function useCssLiquid(){
