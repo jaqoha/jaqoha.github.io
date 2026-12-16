@@ -15,9 +15,9 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="JAQOHA over a surfer on a big wave">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
@@ -27,7 +27,7 @@
    video black, subtitle white, red only for REC and the cut. */
 :root{
   color-scheme:dark;
-  --black:#0b0a09;--raised:#161413;--line:#282624;--white:#edeae4;--mute:#8c8882;--rec:#7b4dff;--on-rec:#ffffff;
+  --black:#0b0a09;--raised:#161413;--line:#282624;--white:#edeae4;--mute:#8c8882;--rec:#8a3dff;--on-rec:#ffffff;
   --display:'Inter',system-ui,sans-serif;--sans:'Inter',system-ui,sans-serif;
   --t-name:clamp(72px,14.5vw,300px);--t-title:clamp(64px,12vw,180px);--t-bio:clamp(30px,4.4vw,64px);--t-lead:clamp(24px,3vw,40px);--t-small:14px;--t-micro:12px;
   --side:max(4vw,16px,env(safe-area-inset-left),env(safe-area-inset-right));--section:clamp(80px,14vh,160px);--r-media:6px;
@@ -491,7 +491,7 @@ const letters=$$('#name > span:not(.nfill)');
 /* letter boxes trimmed to the capital height, so empty space above and beside the name does nothing */
 const nPath=$('#name .nlogo path'),onLetters=(cx,cy)=>{const m=nPath.getScreenCTM();if(!m)return false;const q=new DOMPoint(cx,cy).matrixTransform(m.inverse());return nPath.isPointInFill(q)};
 const nShape=new Path2D(nPath.getAttribute('d'));
-const RED=getComputedStyle(document.documentElement).getPropertyValue('--rec').trim()||'#7b4dff';
+const RED=getComputedStyle(document.documentElement).getPropertyValue('--rec').trim()||'#8a3dff';
 /* desktop: real fluid simulation (fluid.js, WebGL2). Phones never load it. */
 function useFluid(){
   $('.nfill').remove();
@@ -500,7 +500,7 @@ function useFluid(){
   /* the name: the canvas draws the letters (white, red where the liquid is) from one shape, so they always line up */
   const ns=JQFluid.attach(name,{host:name,hit:onLetters,reach:0,force:9,trail:.55,trailR:h=>h*.2,pour:3.2,stir:60,exitPush:1.2,fillR:(w,h)=>h*.85,fillTime:.9,curl:30,velKeep:.99,inkKeep:1,inkDrain:.99,drainTime:1.1,suck:9,drainR:(w,h)=>w*.9,lo:.3,hi:.4,
     sig:()=>{const r=name.getBoundingClientRect();return getComputedStyle(name).fontSize+letters.map(l=>{const b=l.getBoundingClientRect();return Math.round((b.left-r.left)*2)+','+Math.round((b.top-r.top)*2)}).join('|')},
-    solid:{pad:16,grain:2.6,base:rgb('#edeae4'),top:rgb(RED.length===7?RED:'#7b4dff'),onReady(){name.classList.add('gl')},onLost(){name.classList.remove('gl')}},
+    solid:{pad:16,grain:2.6,base:rgb('#edeae4'),top:rgb(RED.length===7?RED:'#8a3dff'),onReady(){name.classList.add('gl')},onLost(){name.classList.remove('gl')}},
     paint(ctx,r){const sv=$('#name .nlogo svg'),b=sv.getBoundingClientRect(),vb=sv.viewBox.baseVal;ctx.save();ctx.fillStyle='#fff';ctx.translate(b.left-r.left,b.top-r.top);ctx.scale(b.width/vb.width,b.height/vb.height);ctx.translate(-vb.x,-vb.y);ctx.fill(nShape,'evenodd');ctx.restore()}});
   /* take over only once the intro has finished and the font is ready */
   const settled=()=>name.classList.contains('done')&&letters.every(l=>!l.getAnimations().length&&getComputedStyle(l).transform==='none');

@@ -16,7 +16,7 @@ white like subtitles, red like REC: the accent that marks what matters.
 | `--line` | `#262626` | Dividers and outlines. |
 | `--white` | `#EDEAE4` | Text, primary button fill, focus ring. Warm subtitle white. |
 | `--mute` | `#8C8882` | Secondary text and captions (6.0:1 on the background). |
-| `--rec` | `#7B4DFF` | The accent: the cut wipe, the name's liquid hover fill, primary buttons, the cursor dot, and red italic accent words (hero line, "r" in Work, "hit", "sold out" in the bio, name letters on hover). | Surf Inn yellow since 14 Dec 2026, taken from the Surf Inn posters and logo (before: azure #2F8CFF, first red #FF3B30). The variable keeps its old name.
+| `--rec` | `#8A3DFF` | The accent: the cut wipe, the name's liquid hover fill, primary buttons, the cursor dot, and red italic accent words (hero line, "r" in Work, "hit", "sold out" in the bio, name letters on hover). | Surf Inn yellow since 14 Dec 2026, taken from the Surf Inn posters and logo (before: azure #2F8CFF, first red #FF3B30). The variable keeps its old name.
 
 No gradients as decoration. The only gradient is the dark fade that keeps text readable over video.
 
@@ -159,3 +159,5 @@ The hero name is Jokubas's own name logo (SVG path from 0_main_name_black.svg, v
 ## Accent: Ultraviolet (16 Dec 2026)
 
 `--rec` is Ultraviolet #7B4DFF (before: Surf Inn yellow #FAC72C, azure, red). Text on a violet fill is white (`--on-rec`), on the primary button and the cut wipe; on hover the cream liquid fill keeps black text. Tab icon: his symbol in violet on a dark rounded square (favicon.svg, favicon-32.png, apple-touch-icon.png 180, icon-512.png).
+
+Changed the same evening to Hyper violet #8A3DFF (he picked it from a range of 15 purples). Tab icon now: violet symbol on a white rounded square.
