@@ -150,4 +150,4 @@ Everything stops under `prefers-reduced-motion`.
 
 ## Wall corner badge
 
-The 3D wall is a taste of the work, not the whole portfolio. Its tiles carry no names. A spinning badge ("SEE ALL WORK •", yellow arrow in the middle) sits in the top-left corner, on the same left edge as About and Work, and jumps to #work. 104px, 84px on phones; the ring turns every 14s and stops for reduced motion; the arrow nudges down on hover.
+The 3D wall is a taste of the work, not the whole portfolio. Its tiles carry no names. A spinning badge ("SEE ALL WORK •", yellow arrow in the middle) sits in the top-left corner, on the same left edge as About and Work, and jumps to #work. 112px, 84px on phones; text 11.5 at weight 650, arrow stroke 2.2; the ring turns every 14s and stops for reduced motion; the arrow nudges down on hover.

@@ -194,7 +194,7 @@ nav.solid::before{opacity:0}
 .wcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:46px}
 .tile{position:relative;display:block;width:100%;border:1px solid #ffffff14;padding:0;border-radius:var(--r-media);cursor:pointer;background:var(--black) center/cover no-repeat;box-shadow:var(--lift);transition:transform .7s var(--ease),background .7s,border-color .7s}
 /* the wall is a taste, not the portfolio: no names on tiles, and a spinning badge in the top-left corner (on the page's content edge) that jumps to all work */
-.seeall{position:absolute;z-index:4;top:clamp(28px,5vh,56px);left:max(var(--side),calc((100% - 1400px) / 2 + var(--side)));width:104px;height:104px;border-radius:50%;color:var(--white);text-decoration:none;display:block}
+.seeall{position:absolute;z-index:4;top:clamp(28px,5vh,56px);left:max(var(--side),calc((100% - 1400px) / 2 + var(--side)));width:112px;height:112px;border-radius:50%;color:var(--white);text-decoration:none;display:block}
 .seeall svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .seeall .sa-ring{transform-origin:50px 50px;animation:saspin 14s linear infinite}
 .seeall .sa-arrow{transition:transform .5s var(--spring)}
@@ -209,8 +209,8 @@ nav.solid::before{opacity:0}
   <a class="seeall" href="#work" aria-label="See all work">
     <svg viewBox="0 0 100 100" aria-hidden="true">
       <defs><path id="saPath" d="M50,50 m-40,0 a40,40 0 1,1 80,0 a40,40 0 1,1 -80,0"/></defs>
-      <g class="sa-ring"><text font-family="Inter,sans-serif" font-size="10" font-weight="500" letter-spacing="1" fill="currentColor"><textPath href="#saPath" textLength="250" lengthAdjust="spacing">SEE ALL WORK&#160;•&#160;SEE ALL WORK&#160;•&#160;</textPath></text></g>
-      <g class="sa-arrow" fill="none" stroke="var(--rec)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M50 37v26M39 52l11 11 11-11"/></g>
+      <g class="sa-ring"><text font-family="Inter,sans-serif" font-size="11.5" font-weight="650" letter-spacing=".6" fill="currentColor"><textPath href="#saPath" textLength="250" lengthAdjust="spacing">SEE ALL WORK&#160;•&#160;SEE ALL WORK&#160;•&#160;</textPath></text></g>
+      <g class="sa-arrow" fill="none" stroke="var(--rec)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M50 37v26M39 52l11 11 11-11"/></g>
     </svg>
   </a>
   <div class="plane" id="plane" aria-hidden="true"></div>
