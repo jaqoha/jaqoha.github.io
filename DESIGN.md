@@ -161,3 +161,7 @@ The hero name is Jokubas's own name logo (SVG path from 0_main_name_black.svg, v
 `--rec` is Ultraviolet #7B4DFF (before: Surf Inn yellow #FAC72C, azure, red). Text on a violet fill is white (`--on-rec`), on the primary button and the cut wipe; on hover the cream liquid fill keeps black text. Tab icon: his symbol in violet on a dark rounded square (favicon.svg, favicon-32.png, apple-touch-icon.png 180, icon-512.png).
 
 Changed the same evening to Hyper violet #8A3DFF (he picked it from a range of 15 purples). Tab icon now: violet symbol on a white rounded square.
+
+## Hover on phones
+
+Every :hover that moves or scales something sits inside @media(hover:hover), so a tap on a phone never leaves it stuck (logo tilt, badge arrow, letter roll, wall tiles, cards). Phones get a short :active tilt on the logo instead.
