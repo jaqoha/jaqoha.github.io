@@ -147,3 +147,7 @@ Everything stops under `prefers-reduced-motion`.
 ## Quick preview
 - Preview link (Claude artifact, updates in seconds, before pushing): https://claude.ai/artifact/PEF1nxbs7FSyP3Y9VPcwH9 (slug b4025b12-cf34-43f0-b089-a9b2f90b3718). Publish only index.html (with a claude:search meta) and fluid.js after each change; media is already there.
 - Limits: one artifact holds 256 MiB and a file 32 MiB, so the big videos (over 32 MiB) and the Palanga PNG are not in it; YouTube pictures and embeds are blocked there. Thumbnails, slides, the small videos and all animations work. The live site stays the real check.
+
+## Wall corner badge
+
+The 3D wall is a taste of the work, not the whole portfolio. Its tiles carry no names. A spinning badge ("SEE ALL WORK •", yellow arrow in the middle) sits in the top-left corner, on the same left edge as About and Work, and jumps to #work. 104px, 84px on phones; the ring turns every 14s and stops for reduced motion; the arrow nudges down on hover.
