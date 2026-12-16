@@ -91,7 +91,9 @@ main:focus{outline:none}
 <style>
 nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(14px,env(safe-area-inset-top)) var(--side) 14px;transition:background .5s}
 nav.solid{background:rgba(11,10,9,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.logo{font-size:26px;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.logo{color:var(--white);text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.logo svg{height:36px;width:auto;display:block;transition:transform .6s var(--spring);transform-origin:50% 60%}
+.logo:hover svg{transform:rotate(-10deg) scale(1.06)}
 nav::before{content:"";position:absolute;inset:0 0 -48px;z-index:-1;pointer-events:none;background:linear-gradient(rgba(11,10,9,.55),rgba(11,10,9,0));transition:opacity .5s}
 nav.solid::before{opacity:0}
 .links{display:flex;align-items:center;gap:4px}
@@ -100,7 +102,7 @@ nav.solid::before{opacity:0}
 @media(max-width:700px){.links a.rl{display:none}}
 </style>
 <nav id="nav" aria-label="Main">
-  <a class="logo disp rl" href="#top" translate="no"><span class="roll" data-roll="J.V."></span></a>
+  <a class="logo" href="#top" aria-label="Jaqoha, back to top"><svg viewBox="33 64 291 305" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M212.7,267.6C204.4,286.7 199.7,296.2 193.4,306.5C162.2,358.0 113.9,379.0 73.2,358.7C60.1,352.2 44.5,339.2 39.4,330.8C27.4,310.7 47.6,286.9 69.3,295.6C73.9,297.4 77.0,299.9 83.8,307.0C92.0,315.7 96.7,319.2 102.4,320.9C122.4,326.6 151.2,307.2 169.1,275.9C178.8,259.0 185.1,240.5 192.6,206.9C195.3,196.2 204.2,187.4 210.9,182.0C217.6,176.6 220.5,174.9 225.5,174.1C233.9,172.8 236.8,178.0 242.2,191.0C248.2,206.0 224.7,242.6 212.7,267.6ZM199.6,157.2C196.8,155.6 197.5,152.6 202.3,145.5C213.0,129.6 214.4,126.8 213.6,122.7C213.1,120.2 212.2,119.1 208.0,115.2C202.7,110.2 204.9,106.8 215.2,103.8C229.3,99.8 232.3,96.5 240.2,76.9C242.7,70.6 243.7,68.9 245.3,67.8C248.6,65.7 251.0,67.7 252.4,73.9C254.2,81.5 255.3,83.9 257.9,85.7C262.2,88.6 266.3,87.8 289.9,79.7C316.9,70.3 318.8,69.8 320.7,71.7C322.8,73.8 320.0,76.6 305.2,87.4C263.2,117.9 261.7,119.5 261.7,133.4C261.7,143.5 258.6,146.4 250.1,140.7C240.8,134.4 237.2,135.4 214.2,150.8C203.7,157.8 202.0,158.6 199.6,157.2Z"/></svg></a>
   <div class="links">
     <a class="rl" href="#about"><span class="roll" data-roll="About"></span></a>
     <a class="rl" href="#work"><span class="roll" data-roll="Work"></span></a>
@@ -120,7 +122,9 @@ nav.solid::before{opacity:0}
 .vbtn .i-play,.vbtn.paused .i-pause{display:none}.vbtn.paused .i-play{display:block}
 .vbtn[hidden]{display:none}
 .hcap{position:relative;z-index:3;padding:0 var(--side) clamp(36px,6vh,64px)}
-.name{font-size:var(--t-name);margin:0 0 clamp(8px,1.6vh,20px) -.04em;display:flex;line-height:.9;padding:.04em 0 .08em;overflow:hidden}
+.name{font-size:var(--t-name);margin:0 0 clamp(8px,1.6vh,20px);display:flex;line-height:1;padding:.04em 0 .06em;overflow:hidden;color:var(--white)}
+/* the name is Jokubas's own logo (SVG): about as wide as the old Inter JAQOHA was (4.14em), its real shape, same grain */
+.name svg{display:block;width:3.95em;height:auto;overflow:visible}
 .name span{display:inline-block;transform:translateY(110%);animation:up 1.2s var(--ease) forwards}
 .name.done{overflow:visible}
 .name{position:relative}
@@ -128,11 +132,10 @@ nav.solid::before{opacity:0}
 /* desktop fluid: the canvas draws the letters, the HTML ones stay for layout and screen readers */
 .name.gl{filter:none}
 .name.gl>span{color:transparent;transition:color .25s}
+.name.gl>span path{transition:fill .25s}
 /* liquid fill (Griflan): a copy of the name filled with a flowing, glowing gradient,
    revealed by a liquid mask that pours in, streaks and drips (script: Liquid) */
 .nfill{position:absolute;inset:0;display:flex;padding:inherit;pointer-events:none;color:transparent;visibility:hidden;
-  background:var(--rec);
-  -webkit-background-clip:text;background-clip:text;
   -webkit-mask-image:linear-gradient(#0000,#0000);mask-image:linear-gradient(#0000,#0000)}
 .name.done .nfill{visibility:visible}
 .nfill span{display:inline-block}
@@ -150,7 +153,7 @@ nav.solid::before{opacity:0}
   <video id="reel" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
   <button class="vbtn" id="vbtn" type="button" aria-label="Pause video" hidden><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1" width="3" height="10"/><rect x="7.5" y="1" width="3" height="10"/></svg><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1v10l8-5z"/></svg></button>
   <div class="hcap">
-    <h1 class="name disp grain" id="name" aria-label="Jaqoha" translate="no"><span aria-hidden="true">J</span><span aria-hidden="true" style="animation-delay:.07s">A</span><span aria-hidden="true" style="animation-delay:.14s">Q</span><span aria-hidden="true" style="animation-delay:.21s">O</span><span aria-hidden="true" style="animation-delay:.28s">H</span><span aria-hidden="true" style="animation-delay:.35s">A</span><span class="nfill" aria-hidden="true"><span>J</span><span>A</span><span>Q</span><span>O</span><span>H</span><span>A</span></span></h1>
+    <h1 class="name grain" id="name" aria-label="Jaqoha" translate="no"><span class="nlogo" aria-hidden="true"><svg viewBox="18 17 915 333"><path fill="currentColor" fill-rule="evenodd" d="M387.9,347.7c-13.7-2.5-23-15.5-20.8-29.1,1-5.9,2.5-9.4,11.1-24.4,13.3-23.2,17.4-31.6,17.4-35.9s-4-6.7-12.7-5.4c-7.6,1.1-13.7.5-21.9-2-8.7-2.7-10.2-2.6-19,1.7-16,7.8-26,8.1-38.3.8-8.3-4.9-10.5-4.9-21,.2-31.6,15.3-53.9,9.9-67-16.1-3.4-6.7-5.7-8.4-9-6.8-2.8,1.3-4.1,3.5-10,16.9-8.3,19.1-13,28.6-19.3,38.9-31.2,51.5-79.5,72.5-120.2,52.2-13.1-6.5-28.7-19.5-33.8-27.9-12-20.1,8.2-43.9,29.9-35.2,4.6,1.8,7.7,4.3,14.5,11.4,8.2,8.7,12.9,12.2,18.6,13.9,20,5.7,48.8-13.7,66.7-45,9.7-16.9,16-35.4,23.5-69,2.7-10.7,11.6-19.5,18.3-24.9,6.7-5.4,9.6-7.1,14.6-7.9,8.4-1.3,11.3,3.9,16.7,16.9,3.8,9.2,6.8,9.5,17.2,1.7,20.9-15.8,41.9-22.5,61-19.7,8.2,1.2,10.1.8,16.8-3.3,14.1-8.7,26.2-5.2,32,9.3,4,9.8,6.5,10.2,17.1,2.7,19.4-13.8,40.7-20.2,58-17.4,7.9,1.3,10.5.8,16.9-3.3,8-5.1,13.6-6,20.4-3.4,6.1,2.4,9.9,7.1,12.3,15.4,1.4,5,2.5,6.5,5.1,7,2.6.6,4.4-.4,12.1-6.1,16.6-12.6,36.9-20.3,53.5-20.3s11.1,1,20.1,4.8c5.8,2.5,22.7,13,24.4,13.5,5.4,1.6,6.1,1.3,9.1-1.7s3.8-5.3,10.3-26c1.6-5.1,4.6-14.6,6.7-21,4.5-14,7.1-22.2,13.1-41.4,8.4-27,9.3-29.2,14.9-34.8,19.2-19.3,50.5,1.1,41.5,27.1-1.8,5-3.7,8.3-15.6,26.4-21.5,33-25.9,42.2-21.9,45.8,2.2,2,4.4,1.6,12.5-2.2,22.3-10.3,40.1-1.8,45.5,21.8,2.7,11.9,6.5,12.9,15.2,4.1,23.8-24.1,49.6-35,74.6-31.5,7.5,1.1,10.1.6,15.9-3.2,12.7-8.2,25.2-5.7,30.9,6.2,4,8.3,2.3,15.1-8,30.8-9.7,14.8-12.8,23.7-13,31,.1,15,16.9,11.1,54.2-11.2,14.1-8.9,12.5-7.3,34-24.9,4.6-4.1,7.6-6.3,9.7-7.5s1.6-.8,2.5-.9c8.8-1.6,8.9,2.7-2.2,16.1-17.9,21.5-23.9,28.5-40.7,43.5-35.3,29.2-60.6,38.5-83.7,21.4-8.3-6.1-10.6-6.3-20.8-1.3-29.5,14.7-49.4,11.9-64.6-8.8-4.8-6.5-8.1-7.7-11.5-4.1-1.6,1.7-2.3,3.3-5,11.3-2.2,6.3-3.8,9.6-6,12.5-12.3,16-37.4,8.1-38.1-12-.3-6.2.9-10,7-21.9,2.1-4.1,4.8-9.5,6-11.9,5.8-11.5,6.7-16.7,3.5-19.9-5.5-5.5-17.1,1.2-34.2,19.7-9.5,10.3-10.3,11.8-15.7,30.7-5.3,18.5-7.1,22.7-12.1,27.3-15.5,14.3-39.9,3.1-39.1-18,.2-6.4,1.7-10.3,9.1-22.3,2.3-3.8-2.1-3.8-4.5,0-8.9,14-21.9,27-35.3,34.5-32.7,18.1-60.3,11.3-72.7-18-3.3-7.7-5.8-9.6-9.5-7-4.2,2.9-9.9,18.2-19.6,53-1.6,5.5-3.9,13.7-5.2,18.3-3.2,11.4-4.9,17.3-8.2,29.7-4,14.8-5.1,18.4-7.2,22.3-5.6,10.3-16.4,15.8-27.1,13.9ZM267.9,227.5c10.1-1.3,19.4-7,27.6-16.8,10.8-12.7,11.8-26.9,2.1-29.2-10.7-2.5-34.7,15-42.6,30.9-4.8,10,.9,16.7,12.9,15.1ZM394.6,218.4c15.1-3.3,28.1-16.3,32.2-32.2,6-23-25.3-14.6-44.3,12-10.1,14.1-4.3,23.8,12.1,20.2ZM519.3,210.9c10.4-1.4,17.8-5.3,26.8-14.4,15.3-15.3,17.5-27.9,5.5-31.9-12.6-4.2-35.6,10.6-46.3,29.8-5.9,10.6.6,18.2,14,16.5ZM762.4,192.9c21.9-3.1,44.5-33.3,33-44-8.4-7.8-33.8,7.6-45.6,27.5-6.3,10.7-.5,18.4,12.6,16.5ZM183.6,137.2c-2.8-1.6-2.1-4.6,2.7-11.7,10.7-15.9,12.1-18.7,11.3-22.8-.5-2.5-1.4-3.6-5.6-7.5-5.3-5-3.1-8.4,7.2-11.4,14.1-4,17.1-7.3,25-26.9,2.5-6.3,3.5-8,5.1-9.1,3.3-2.1,5.7-.1,7.1,6.1,1.8,7.6,2.9,10,5.5,11.8,4.3,2.9,8.4,2.1,32-6,27-9.4,28.9-9.9,30.8-8,2.1,2.1-.7,4.9-15.5,15.7-42,30.5-43.5,32.1-43.5,46s-3.1,13-11.6,7.3c-9.3-6.3-12.9-5.3-35.9,10.1-10.5,7-12.2,7.8-14.6,6.4Z"/></svg></span><span class="nfill" aria-hidden="true"><svg viewBox="18 17 915 333"><path fill="var(--rec)" fill-rule="evenodd" d="M387.9,347.7c-13.7-2.5-23-15.5-20.8-29.1,1-5.9,2.5-9.4,11.1-24.4,13.3-23.2,17.4-31.6,17.4-35.9s-4-6.7-12.7-5.4c-7.6,1.1-13.7.5-21.9-2-8.7-2.7-10.2-2.6-19,1.7-16,7.8-26,8.1-38.3.8-8.3-4.9-10.5-4.9-21,.2-31.6,15.3-53.9,9.9-67-16.1-3.4-6.7-5.7-8.4-9-6.8-2.8,1.3-4.1,3.5-10,16.9-8.3,19.1-13,28.6-19.3,38.9-31.2,51.5-79.5,72.5-120.2,52.2-13.1-6.5-28.7-19.5-33.8-27.9-12-20.1,8.2-43.9,29.9-35.2,4.6,1.8,7.7,4.3,14.5,11.4,8.2,8.7,12.9,12.2,18.6,13.9,20,5.7,48.8-13.7,66.7-45,9.7-16.9,16-35.4,23.5-69,2.7-10.7,11.6-19.5,18.3-24.9,6.7-5.4,9.6-7.1,14.6-7.9,8.4-1.3,11.3,3.9,16.7,16.9,3.8,9.2,6.8,9.5,17.2,1.7,20.9-15.8,41.9-22.5,61-19.7,8.2,1.2,10.1.8,16.8-3.3,14.1-8.7,26.2-5.2,32,9.3,4,9.8,6.5,10.2,17.1,2.7,19.4-13.8,40.7-20.2,58-17.4,7.9,1.3,10.5.8,16.9-3.3,8-5.1,13.6-6,20.4-3.4,6.1,2.4,9.9,7.1,12.3,15.4,1.4,5,2.5,6.5,5.1,7,2.6.6,4.4-.4,12.1-6.1,16.6-12.6,36.9-20.3,53.5-20.3s11.1,1,20.1,4.8c5.8,2.5,22.7,13,24.4,13.5,5.4,1.6,6.1,1.3,9.1-1.7s3.8-5.3,10.3-26c1.6-5.1,4.6-14.6,6.7-21,4.5-14,7.1-22.2,13.1-41.4,8.4-27,9.3-29.2,14.9-34.8,19.2-19.3,50.5,1.1,41.5,27.1-1.8,5-3.7,8.3-15.6,26.4-21.5,33-25.9,42.2-21.9,45.8,2.2,2,4.4,1.6,12.5-2.2,22.3-10.3,40.1-1.8,45.5,21.8,2.7,11.9,6.5,12.9,15.2,4.1,23.8-24.1,49.6-35,74.6-31.5,7.5,1.1,10.1.6,15.9-3.2,12.7-8.2,25.2-5.7,30.9,6.2,4,8.3,2.3,15.1-8,30.8-9.7,14.8-12.8,23.7-13,31,.1,15,16.9,11.1,54.2-11.2,14.1-8.9,12.5-7.3,34-24.9,4.6-4.1,7.6-6.3,9.7-7.5s1.6-.8,2.5-.9c8.8-1.6,8.9,2.7-2.2,16.1-17.9,21.5-23.9,28.5-40.7,43.5-35.3,29.2-60.6,38.5-83.7,21.4-8.3-6.1-10.6-6.3-20.8-1.3-29.5,14.7-49.4,11.9-64.6-8.8-4.8-6.5-8.1-7.7-11.5-4.1-1.6,1.7-2.3,3.3-5,11.3-2.2,6.3-3.8,9.6-6,12.5-12.3,16-37.4,8.1-38.1-12-.3-6.2.9-10,7-21.9,2.1-4.1,4.8-9.5,6-11.9,5.8-11.5,6.7-16.7,3.5-19.9-5.5-5.5-17.1,1.2-34.2,19.7-9.5,10.3-10.3,11.8-15.7,30.7-5.3,18.5-7.1,22.7-12.1,27.3-15.5,14.3-39.9,3.1-39.1-18,.2-6.4,1.7-10.3,9.1-22.3,2.3-3.8-2.1-3.8-4.5,0-8.9,14-21.9,27-35.3,34.5-32.7,18.1-60.3,11.3-72.7-18-3.3-7.7-5.8-9.6-9.5-7-4.2,2.9-9.9,18.2-19.6,53-1.6,5.5-3.9,13.7-5.2,18.3-3.2,11.4-4.9,17.3-8.2,29.7-4,14.8-5.1,18.4-7.2,22.3-5.6,10.3-16.4,15.8-27.1,13.9ZM267.9,227.5c10.1-1.3,19.4-7,27.6-16.8,10.8-12.7,11.8-26.9,2.1-29.2-10.7-2.5-34.7,15-42.6,30.9-4.8,10,.9,16.7,12.9,15.1ZM394.6,218.4c15.1-3.3,28.1-16.3,32.2-32.2,6-23-25.3-14.6-44.3,12-10.1,14.1-4.3,23.8,12.1,20.2ZM519.3,210.9c10.4-1.4,17.8-5.3,26.8-14.4,15.3-15.3,17.5-27.9,5.5-31.9-12.6-4.2-35.6,10.6-46.3,29.8-5.9,10.6.6,18.2,14,16.5ZM762.4,192.9c21.9-3.1,44.5-33.3,33-44-8.4-7.8-33.8,7.6-45.6,27.5-6.3,10.7-.5,18.4,12.6,16.5ZM183.6,137.2c-2.8-1.6-2.1-4.6,2.7-11.7,10.7-15.9,12.1-18.7,11.3-22.8-.5-2.5-1.4-3.6-5.6-7.5-5.3-5-3.1-8.4,7.2-11.4,14.1-4,17.1-7.3,25-26.9,2.5-6.3,3.5-8,5.1-9.1,3.3-2.1,5.7-.1,7.1,6.1,1.8,7.6,2.9,10,5.5,11.8,4.3,2.9,8.4,2.1,32-6,27-9.4,28.9-9.9,30.8-8,2.1,2.1-.7,4.9-15.5,15.7-42,30.5-43.5,32.1-43.5,46s-3.1,13-11.6,7.3c-9.3-6.3-12.9-5.3-35.9,10.1-10.5,7-12.2,7.8-14.6,6.4Z"/></svg></span></h1>
     <div class="hrow">
       <p class="hline disp">Cuts so tight<br><span class="red">your thumb forgets to scroll.</span></p>
       <p class="hmeta"><b>Jokūbas Vaitkevičius</b>Filmmaker and graphic designer<br>Vilnius, Klaipėda or remote (or in the water)</p>
@@ -454,7 +457,7 @@ let t=0;
 
 
 /* the intro is over when the last letter's animation ends (not after a fixed time: a slow load starts it late) */
-{const nm=$('#name'),fin=()=>nm.classList.add('done'),lastL=nm.querySelector(':scope > span:nth-child(6)');
+{const nm=$('#name'),fin=()=>nm.classList.add('done'),lastL=nm.querySelector(':scope > .nlogo');
  if(still)fin();else{lastL.addEventListener('animationend',fin,{once:true});setTimeout(fin,4000)}}
 
 /* Liquid: a mask made of one main blob that follows the cursor with lag, plus a trail of
@@ -484,7 +487,8 @@ class Liquid{
 const liquids=[];
 const letters=$$('#name > span:not(.nfill)');
 /* letter boxes trimmed to the capital height, so empty space above and beside the name does nothing */
-const onLetters=(cx,cy)=>letters.some(l=>{const b=l.getBoundingClientRect(),t=b.height*.14,u=b.height*.1;return cx>=b.left&&cx<=b.right&&cy>=b.top+t&&cy<=b.bottom-u});
+const nPath=$('#name .nlogo path'),onLetters=(cx,cy)=>{const m=nPath.getScreenCTM();if(!m)return false;const q=new DOMPoint(cx,cy).matrixTransform(m.inverse());return nPath.isPointInFill(q)};
+const nShape=new Path2D(nPath.getAttribute('d'));
 const RED=getComputedStyle(document.documentElement).getPropertyValue('--rec').trim()||'#fac72c';
 /* desktop: real fluid simulation (fluid.js, WebGL2). Phones never load it. */
 function useFluid(){
@@ -495,11 +499,10 @@ function useFluid(){
   const ns=JQFluid.attach(name,{host:name,hit:onLetters,reach:0,force:9,trail:.55,trailR:h=>h*.2,pour:3.2,stir:60,exitPush:1.2,fillR:(w,h)=>h*.85,fillTime:.9,curl:30,velKeep:.99,inkKeep:1,inkDrain:.99,drainTime:1.1,suck:9,drainR:(w,h)=>w*.9,lo:.3,hi:.4,
     sig:()=>{const r=name.getBoundingClientRect();return getComputedStyle(name).fontSize+letters.map(l=>{const b=l.getBoundingClientRect();return Math.round((b.left-r.left)*2)+','+Math.round((b.top-r.top)*2)}).join('|')},
     solid:{pad:16,grain:2.6,base:rgb('#edeae4'),top:rgb(RED.length===7?RED:'#fac72c'),onReady(){name.classList.add('gl')},onLost(){name.classList.remove('gl')}},
-    paint(ctx,r){const fs=parseFloat(getComputedStyle(name).fontSize);ctx.font=`900 ${fs}px Inter`;ctx.fillStyle='#fff';const m=ctx.measureText('H'),asc=m.fontBoundingBoxAscent,desc=m.fontBoundingBoxDescent;
-      letters.forEach(l=>{const b=l.getBoundingClientRect();ctx.fillText(l.textContent,b.left-r.left,b.top-r.top+(b.height-(asc+desc))/2+asc)})}});
+    paint(ctx,r){const sv=$('#name .nlogo svg'),b=sv.getBoundingClientRect(),vb=sv.viewBox.baseVal;ctx.save();ctx.fillStyle='#fff';ctx.translate(b.left-r.left,b.top-r.top);ctx.scale(b.width/vb.width,b.height/vb.height);ctx.translate(-vb.x,-vb.y);ctx.fill(nShape,'evenodd');ctx.restore()}});
   /* take over only once the intro has finished and the font is ready */
   const settled=()=>name.classList.contains('done')&&letters.every(l=>!l.getAnimations().length&&getComputedStyle(l).transform==='none');
-  const iv=setInterval(()=>{if(!settled())return;clearInterval(iv);document.fonts.load(`900 ${parseFloat(getComputedStyle(name).fontSize)}px Inter`,'JAQOH').then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(settled())ns.takeover()})))},100);
+  const iv=setInterval(()=>{if(!settled())return;clearInterval(iv);Promise.resolve().then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(settled())ns.takeover()})))},100);
   $$('.btn').forEach(btn=>JQFluid.attach(btn,{reach:40,force:6,trail:.6,trailR:h=>h*.55,pour:4,stir:40,exitPush:1.4,fillR:(w,h)=>Math.max(w,h)*.85,fillTime:.7,curl:22,velKeep:.99,inkKeep:1,inkDrain:.99,drainTime:.9,suck:10,lo:.3,hi:.42,
     paint(ctx,r,w,h){const cs=getComputedStyle(btn),bi=btn.querySelector('.bi').getBoundingClientRect(),lab=btn.querySelector('[data-roll]').dataset.roll;
       ctx.fillStyle='#edeae4';ctx.fillRect(0,0,w,h);ctx.font=`${cs.fontWeight} ${parseFloat(cs.fontSize)}px Inter`;ctx.textBaseline='middle';

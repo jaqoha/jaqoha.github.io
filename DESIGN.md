@@ -151,3 +151,7 @@ Everything stops under `prefers-reduced-motion`.
 ## Wall corner badge
 
 The 3D wall is a taste of the work, not the whole portfolio. Its tiles carry no names. A spinning badge ("SEE ALL WORK •", yellow arrow in the middle) sits in the top-left corner, on the same left edge as About and Work, and jumps to #work. 112px, 84px on phones; text 11.5 at weight 650, arrow stroke 2.2; the ring turns every 14s and stops for reduced motion; the arrow nudges down on hover.
+
+## Logo
+
+The hero name is Jokubas's own name logo (SVG path from 0_main_name_black.svg, viewBox trimmed to 18 17 915 333), 3.95em wide, white, with the same grain-lg filter. On desktop the fluid canvas draws the same path (Path2D) and the liquid hover pours in where the cursor is on the real shape (isPointInFill). The nav mark is his symbol (0_main_symbol_black.svg, viewBox 33 64 291 305), 36px tall, tilts a little on hover. Tab icon: still to come, he is choosing the colour.
